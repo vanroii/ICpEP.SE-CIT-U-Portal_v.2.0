@@ -1,0 +1,61 @@
+'use client';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { Bell, Search } from 'lucide-react';
+import { Avatar } from './ui';
+import { ThemeToggle } from './Theme';
+import { markAllNotificationsRead, markNotificationRead } from '@/lib/actions';
+import { timeAgo } from '@/lib/utils';
+import type { Notification } from '@/lib/types';
+
+export function TopBar({ name, avatar, notifications }: { name: string; avatar?: string | null; notifications: Notification[] }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  const unread = notifications.filter((n) => !n.read).length;
+  useEffect(() => {
+    const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
+    document.addEventListener('mousedown', h);
+    return () => document.removeEventListener('mousedown', h);
+  }, []);
+  return (
+    <header className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-line bg-surface/90 px-4 backdrop-blur sm:px-8">
+      <form action="/app/search" className="relative ml-12 max-w-md flex-1 lg:ml-0">
+        <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-faint" />
+        <input name="q" placeholder="Search posts and people…" className="input rounded-full bg-surface2 pl-9" />
+      </form>
+      <div className="ml-auto flex items-center gap-3">
+        <ThemeToggle />
+        <div ref={ref} className="relative">
+          <button aria-label="Notifications" onClick={() => setOpen((o) => !o)} className="relative flex h-9 w-9 items-center justify-center rounded-full border border-line bg-surface2 text-ink hover:bg-tint">
+            <Bell size={16} />
+            {unread > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-brand ring-2 ring-surface" />}
+          </button>
+          {open && (
+            <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-line bg-surface shadow-pop">
+              <div className="flex items-center justify-between border-b border-line px-4 py-3">
+                <p className="text-sm font-semibold">Notifications</p>
+                <form action={markAllNotificationsRead}><button className="text-xs font-medium text-brand-dark hover:underline dark:text-brand-light">Mark all as read</button></form>
+              </div>
+              <ul className="max-h-80 divide-y divide-line overflow-y-auto">
+                {notifications.slice(0, 6).map((n) => (
+                  <li key={n.id}>
+                    <form action={markNotificationRead}>
+                      <input type="hidden" name="id" value={n.id} /><input type="hidden" name="link" value={n.link || ''} />
+                      <button className="flex w-full items-start gap-2.5 px-4 py-3 text-left hover:bg-surface2">
+                        <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? 'bg-transparent' : 'bg-brand'}`} />
+                        <span className="min-w-0"><span className="block text-[13px] font-medium text-ink">{n.title}</span>{n.body && <span className="block truncate text-xs text-muted">{n.body}</span>}<span className="text-[11px] text-faint">{timeAgo(n.created_at)}</span></span>
+                      </button>
+                    </form>
+                  </li>
+                ))}
+                {!notifications.length && <li className="px-4 py-8 text-center text-xs text-muted">You are all caught up.</li>}
+              </ul>
+              <Link href="/app/notifications" onClick={() => setOpen(false)} className="block border-t border-line px-4 py-2.5 text-center text-xs font-medium text-brand-dark hover:bg-surface2 dark:text-brand-light">View all notifications</Link>
+            </div>
+          )}
+        </div>
+        <Link href="/app/profile" aria-label="Profile"><Avatar name={name} src={avatar} size={34} /></Link>
+      </div>
+    </header>
+  );
+}

@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f4f9fd;
+  --surface: #ffffff;
+  --surface2: #eaf6fe;
+  --surface3: #e3f1fb;
+  --tint: #d4ebfb;
+  --line: #cfe3f2;
+  --ink: #231f20;
+  --muted: #56626d;
+  --faint: #8a99a6;
+  --shadow-card: 0 4px 14px rgba(27, 155, 239, 0.12);
+  color-scheme: light;
+}
+[data-theme='dark'] {
+  --bg: #15191d;
+  --surface: #1e252b;
+  --surface2: #232c34;
+  --surface3: #27323b;
+  --tint: #2a3b4a;
+  --line: #34414c;
+  --ink: #f1f6fa;
+  --muted: #a9b7c3;
+  --faint: #7f8e9b;
+  --shadow-card: 0 4px 14px rgba(0, 0, 0, 0.45);
+  color-scheme: dark;
+}
+
+html, body { background: var(--bg); color: var(--ink); }
+body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+* { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-surface shadow-card; }
+  .card-flat { @apply rounded-xl border border-line bg-surface; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-[13px] font-medium transition disabled:opacity-50 disabled:pointer-events-none; }
+  .btn-primary { @apply btn text-white bg-gradient-to-r from-brand to-brand-dark hover:brightness-110; }
+  .btn-secondary { @apply btn border border-line bg-surface text-ink hover:bg-surface2; }
+  .btn-ghost { @apply btn text-muted hover:bg-surface2; }
+  .btn-danger { @apply btn border border-red-400/60 text-red-500 bg-surface hover:bg-red-500/10; }
+  .btn-sm { @apply px-3 py-1.5 text-xs; }
+  .input { @apply h-10 w-full rounded-lg border border-line bg-surface px-3 text-[13px] text-ink placeholder:text-faint outline-none focus:border-brand focus:ring-2 focus:ring-brand/20; }
+  textarea.input { @apply h-auto py-2.5; }
+  .label { @apply mb-1.5 block text-xs font-medium text-muted; }
+  .chip { @apply inline-flex items-center rounded-full border border-line bg-surface px-3 py-1 text-xs font-medium text-ink hover:bg-surface2; }
+  .chip-active { @apply border-transparent bg-brand text-white hover:bg-brand; }
+  .badge { @apply inline-flex items-center rounded-full bg-tint px-2.5 py-0.5 text-[11px] font-medium text-ink; }
+  .badge-brand { @apply inline-flex items-center rounded-full bg-gradient-to-r from-brand to-brand-dark px-2.5 py-0.5 text-[11px] font-medium text-white; }
+  .badge-outline { @apply inline-flex items-center rounded-full border border-line px-2.5 py-0.5 text-[11px] font-medium text-ink; }
+  .th { @apply px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-wide text-muted; }
+  .td { @apply px-4 py-3 text-[13px]; }
+  .hero-grad { background: linear-gradient(115deg, #231f20 0%, #12476b 55%, #1b9bef 100%); }
+  .nav-grad { background: linear-gradient(180deg, #231f20 0%, #1c3345 100%); }
+  .brand-grad { background: linear-gradient(135deg, #1b9bef 0%, #231f20 100%); }
+  .img-grad { background: linear-gradient(135deg, var(--tint) 0%, #8fcdf7 100%); }
+  .post-grad { background: linear-gradient(135deg, #231f20 0%, #1b9bef 100%); }
+}

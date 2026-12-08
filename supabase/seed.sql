@@ -1,0 +1,8 @@
+-- Optional sample content so the landing page and Home feed are not empty.
+-- Run AFTER 0001_init.sql. (Authors are left empty – edit them after you have officer accounts.)
+insert into public.content (type, title, summary, body, visibility, status, event_date, start_time, end_time, venue, capacity, published_at) values
+('event','Tech talk series: Intro to Embedded Systems','Join us for an afternoon of talks and demos. Open to all CpE students.','Join us for an afternoon of talks and demos on embedded systems.\n\nSchedule\n2:00 PM – Welcome\n2:15 PM – Talk: Intro to embedded systems\n3:30 PM – Live demo\n4:30 PM – Q&A','public','published', current_date + 14, '2:00 PM','5:00 PM','CIT-U Auditorium',120, now() - interval '2 hours'),
+('event','Member orientation','Orientation for newly approved ICpEP members.','Orientation for new members. Bring your school ID.','members','published', current_date + 22, '1:00 PM','4:00 PM','CIT-U Room 301',60, now() - interval '1 day'),
+('announcement','Announcement headline placeholder','Important notice about deadlines, schedules and where to find more information for all CpE students.','Important notice from the faculty adviser about deadlines and schedules.','public','published', null,null,null,null,null, now() - interval '1 day'),
+('news','News headline placeholder','Short summary of the news item with the key details shown in the feed.','Full news article text goes here.','public','published', null,null,null,null,null, now() - interval '3 days'),
+('post','Welcome to the new portal','The new ICpEP.SE CIT-U portal is live – register, join events and message officers.','The portal brings events, news and membership together.','public','published', null,null,null,null,null, now() - interval '5 days');

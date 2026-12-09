@@ -1,4 +1,5 @@
 import clsx, { type ClassValue } from 'clsx';
+import type { Notification } from './types';
 
 export const cn = (...a: ClassValue[]) => clsx(a);
 
@@ -42,4 +43,38 @@ export function defaultMonth(events: { event_date?: string | null }[]) {
   if (!dates.length || dates.some((d) => d.startsWith(cur))) return cur;
   const today = now.toISOString().slice(0, 10);
   return (dates.find((d) => d >= today) || dates[dates.length - 1]).slice(0, 7);
+}
+
+/** Stack repeated notifications from the same source (like Facebook) into a single summary item. */
+export function stackNotifications(notifications: Notification[]): (Notification & { count: number })[] {
+  const groups = new Map<string, Notification[]>();
+
+  for (const n of notifications) {
+    const key = `${n.kind}::${n.title}::${n.link || ''}`;
+    const bucket = groups.get(key);
+    if (bucket) bucket.push(n);
+    else groups.set(key, [n]);
+  }
+
+  return Array.from(groups.values())
+    .map((items) => {
+      const sorted = [...items].sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
+      const latest = sorted[0];
+      const count = items.length;
+      const title =
+        count > 1
+          ? latest.kind === 'message' && /^New message from /i.test(latest.title)
+            ? latest.title.replace(/^New message from /i, `${count} new messages from `)
+            : `${latest.title} (${count})`
+          : latest.title;
+
+      return {
+        ...latest,
+        id: items.map((i) => i.id).join(','),
+        title,
+        read: items.every((i) => i.read),
+        count,
+      };
+    })
+    .sort((a, b) => +new Date(b.created_at) - +new Date(a.created_at));
 }

@@ -5,12 +5,13 @@ import { Bell, Search } from 'lucide-react';
 import { Avatar } from './ui';
 import { ThemeToggle } from './Theme';
 import { markAllNotificationsRead, markNotificationRead } from '@/lib/actions';
-import { timeAgo } from '@/lib/utils';
+import { stackNotifications, timeAgo } from '@/lib/utils';
 import type { Notification } from '@/lib/types';
 
 export function TopBar({ name, avatar, notifications }: { name: string; avatar?: string | null; notifications: Notification[] }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const stacked = stackNotifications(notifications);
   const unread = notifications.filter((n) => !n.read).length;
   useEffect(() => {
     const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false); };
@@ -37,7 +38,7 @@ export function TopBar({ name, avatar, notifications }: { name: string; avatar?:
                 <form action={markAllNotificationsRead}><button className="text-xs text-muted hover:text-ink">Mark all as read</button></form>
               </div>
               <ul className="max-h-[340px] divide-y divide-line overflow-y-auto border-t border-line">
-                {notifications.slice(0, 4).map((n) => (
+                {stacked.slice(0, 6).map((n) => (
                   <li key={n.id} className={n.read ? '' : 'bg-tint/60'}>
                     <form action={markNotificationRead}>
                       <input type="hidden" name="id" value={n.id} /><input type="hidden" name="link" value={n.link || ''} />
@@ -49,7 +50,7 @@ export function TopBar({ name, avatar, notifications }: { name: string; avatar?:
                     </form>
                   </li>
                 ))}
-                {!notifications.length && <li className="px-4 py-8 text-center text-xs text-muted">You are all caught up.</li>}
+                {!stacked.length && <li className="px-4 py-8 text-center text-xs text-muted">You are all caught up.</li>}
               </ul>
               <Link href="/app/notifications" onClick={() => setOpen(false)} className="block border-t border-line px-4 py-3 text-center text-[13px] font-medium text-ink hover:bg-surface2">View all notifications</Link>
             </div>

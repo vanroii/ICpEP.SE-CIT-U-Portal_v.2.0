@@ -13,21 +13,26 @@ export default async function Landing() {
   const hrefOf = (p: { id: string }) => `/news/${p.id}`;
   return (
     <>
-      {/* Hero */}
-      <section className="hero-grad relative min-h-[448px] overflow-hidden text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/logo.png" alt="" aria-hidden className="pointer-events-none absolute -bottom-24 -right-16 h-[500px] w-[500px] max-w-none object-contain opacity-50 sm:-right-10 lg:right-8" />
-        <Wrap className="relative py-14 lg:py-16">
-          <div className="max-w-[780px]">
-            <p className="text-[11px] font-medium uppercase tracking-wide text-white/85">Institute of Computer Engineers of the Philippines – Student Edition</p>
-            <h1 className="mt-4 text-[38px] font-bold leading-[1.15] tracking-tight sm:text-[46px]">{s.landing.headline}</h1>
-            <p className="mt-5 max-w-[680px] text-[15px] leading-relaxed text-white/90">{s.landing.subtitle}</p>
-            <div className="mt-7 flex flex-wrap gap-3"><Link href="/register" className="btn-primary h-[47px] px-6 text-sm">Become a Member</Link><Link href="/events" className="btn h-[47px] bg-white px-6 text-sm text-ink hover:bg-white/90">View Events</Link></div>
-          </div>
-        </Wrap>
-      </section>
-      {/* Latest update bar */}
-      <div className="bg-charcoal text-white"><Wrap className="flex items-center gap-4 py-3"><span className="shrink-0 rounded-full bg-brand-light/80 px-3 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">Latest update</span><p className="min-w-0 flex-1 truncate text-[13px]">{s.landing.announcement}</p><Link href="/news" className="shrink-0 text-xs font-medium">View all →</Link></Wrap></div>
+      {/* Hero occupying the initial viewport */}
+      <div className="flex min-h-[calc(100svh-106px)] flex-col md:min-h-[calc(100svh-73px)]">
+        <section className="hero-grad relative flex flex-1 items-center overflow-hidden text-white">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/logo.png"
+            alt=""
+            aria-hidden
+            className="hero-logo-spin pointer-events-none absolute -bottom-24 -right-16 h-[440px] w-[440px] max-w-none object-contain opacity-50 sm:-right-10 sm:h-[520px] lg:-bottom-[128px] lg:-right-[128px] lg:top-auto lg:h-[700px] lg:w-[700px]"
+          />
+          <Wrap className="relative w-full py-14 lg:py-20">
+            <div className="max-w-[780px]">
+              <p className="text-[11px] font-medium uppercase tracking-wide text-white/85">Institute of Computer Engineers of the Philippines – Student Edition</p>
+              <h1 className="mt-4 text-[38px] font-bold leading-[1.15] tracking-tight sm:text-[46px]">{s.landing.headline}</h1>
+              <p className="mt-5 max-w-[680px] text-[15px] leading-relaxed text-white/90">{s.landing.subtitle}</p>
+              <div className="mt-7 flex flex-wrap gap-3"><Link href="/register" className="btn-primary h-[47px] px-6 text-sm">Become a Member</Link></div>
+            </div>
+          </Wrap>
+        </section>
+      </div>
 
       <Section title="Upcoming Events" link={['View all events →', '/events']}>
         <div className="grid gap-5 md:grid-cols-3">{events.map((e) => <EventCard key={e.id} e={e} href={`/events/${e.id}`} />)}</div>

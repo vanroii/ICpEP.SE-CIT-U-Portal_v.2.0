@@ -1,12 +1,11 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { FlipHorizontal, FlipVertical, ImagePlus, RotateCcw, RotateCw, Trash2, Undo2 } from 'lucide-react';
+import { Crop, FlipHorizontal, FlipVertical, RotateCcw, RotateCw, Undo2, Upload } from 'lucide-react';
 import { supabaseBrowser } from '@/lib/supabase/client';
-import { hasSupabase } from '@/lib/env';
 import { cn } from '@/lib/utils';
 
-type Crop = { x: number; y: number; w: number; h: number };
-type Edits = { ratio: string; rot: number; flipH: boolean; flipV: boolean; zoom: number; angle: number; crop?: Crop };
+type CropT = { x: number; y: number; w: number; h: number };
+type Edits = { ratio: string; rot: number; flipH: boolean; flipV: boolean; zoom: number; angle: number; crop?: CropT };
 type Item = { id: string; src: string; url: string; edits: Edits; name: string };
 const DEF: Edits = { ratio: 'original', rot: 0, flipH: false, flipV: false, zoom: 1, angle: 0 };
 const RATIOS = [['original', 'Original'], ['1:1', '1:1'], ['4:5', '4:5'], ['16:9', '16:9'], ['free', 'Free']];
@@ -39,8 +38,8 @@ function draw(canvas: HTMLCanvasElement, img: HTMLImageElement, e: Edits, maxSid
   }
 }
 
-type Drag = { mode: string; sx: number; sy: number; c: Crop } | null;
-function CropBox({ crop, onChange, box }: { crop: Crop; onChange: (c: Crop) => void; box: React.RefObject<HTMLDivElement> }) {
+type Drag = { mode: string; sx: number; sy: number; c: CropT } | null;
+function CropBox({ crop, onChange, box }: { crop: CropT; onChange: (c: CropT) => void; box: React.RefObject<HTMLDivElement> }) {
   const drag = useRef<Drag>(null);
   const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
   const down = (mode: string) => (ev: React.PointerEvent) => { ev.preventDefault(); ev.stopPropagation(); (ev.target as HTMLElement).setPointerCapture(ev.pointerId); drag.current = { mode, sx: ev.clientX, sy: ev.clientY, c: crop }; };
@@ -71,7 +70,8 @@ function CropBox({ crop, onChange, box }: { crop: Crop; onChange: (c: Crop) => v
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-export function MediaEditor({ initial = [], userId, multiple = true }: { initial?: string[]; userId?: string; multiple?: boolean }) {
+export function MediaEditor({ initial = [], userId, multiple: multipleProp = true }: { initial?: string[]; userId?: string; multiple?: boolean }) {
+  const [multiple, setMultiple] = useState(multipleProp);
   const [items, setItems] = useState<Item[]>(initial.map((u) => ({ id: uid(), src: u, url: u, edits: DEF, name: 'image' })));
   const [sel, setSel] = useState<string | null>(initial.length ? null : null);
   const [busy, setBusy] = useState(false);
@@ -81,20 +81,22 @@ export function MediaEditor({ initial = [], userId, multiple = true }: { initial
   const imgRef = useRef<HTMLImageElement | null>(null);
   const cur = items.find((i) => i.id === sel) || null;
   const [draft, setDraft] = useState<Edits>(DEF);
+  const [dims, setDims] = useState('');
+  const measure = () => { const c = canvas.current; if (!c) return; const g = (a: number, b: number): number => (b ? g(b, a % b) : a); const d = g(c.width, c.height) || 1; setDims(`${c.width} × ${c.height} px · ${c.width / d}:${c.height / d}`); };
 
   useEffect(() => {
     if (!cur) return;
     setDraft(cur.edits);
     const im = new Image();
     im.crossOrigin = 'anonymous';
-    im.onload = () => { imgRef.current = im; if (canvas.current) draw(canvas.current, im, cur.edits, 900); };
+    im.onload = () => { imgRef.current = im; if (canvas.current) { draw(canvas.current, im, cur.edits, 900); measure(); } };
     im.src = cur.src;
   }, [cur?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const redraw = useCallback((e: Edits) => { setDraft(e); if (imgRef.current && canvas.current) draw(canvas.current, imgRef.current, e, 900); }, []);
+  const redraw = useCallback((e: Edits) => { setDraft(e); if (imgRef.current && canvas.current) { draw(canvas.current, imgRef.current, e, 900); measure(); } }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const upload = async (blob: Blob): Promise<string> => {
-    if (!hasSupabase || !userId) return URL.createObjectURL(blob);
+    if (!userId) return URL.createObjectURL(blob);
     const sb = supabaseBrowser();
     const path = `${userId}/${Date.now()}-${uid()}.jpg`;
     const { error } = await sb.storage.from('media').upload(path, blob, { contentType: 'image/jpeg' });
@@ -119,7 +121,7 @@ export function MediaEditor({ initial = [], userId, multiple = true }: { initial
     setBusy(false);
   };
 
-  const apply = async () => {
+  const apply = async (nextId: string | null = null) => {
     if (!cur || !canvas.current || !imgRef.current) return;
     setBusy(true); setErr('');
     try {
@@ -128,7 +130,7 @@ export function MediaEditor({ initial = [], userId, multiple = true }: { initial
       const blob: Blob = await new Promise((res, rej) => full.toBlob((b) => (b ? res(b) : rej(new Error('Could not render image'))), 'image/jpeg', 0.9));
       const url = await upload(blob);
       setItems((p) => p.map((i) => (i.id === cur.id ? { ...i, url, src: i.src, edits: draft } : i)));
-      setSel(null);
+      setSel(nextId);
     } catch (e: any) { setErr(e?.message || 'Could not save edits. (Images from another origin cannot be edited.)'); }
     setBusy(false);
   };
@@ -144,78 +146,107 @@ export function MediaEditor({ initial = [], userId, multiple = true }: { initial
   return (
     <div className="space-y-3">
       <input type="hidden" name="media" value={JSON.stringify(items.map((i) => ({ url: i.url, edits: i.edits })))} />
-      {!cur && (
-        <label className="flex cursor-pointer flex-col items-center gap-2 rounded-xl border-2 border-dashed border-line bg-surface2 px-6 py-8 text-center hover:border-brand">
-          <ImagePlus className="text-brand" />
-          <span className="text-[13px] font-medium">{multiple ? 'Upload one or multiple images' : 'Upload an image'}</span>
-          <span className="text-[11px] text-muted">PNG or JPG, up to 8 MB each · click an image below to edit it</span>
-          <input type="file" accept="image/*" multiple={multiple} className="sr-only" onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} />
-        </label>
-      )}
+      <div className="rounded-xl border border-line bg-surface p-3.5">
+        <p className="text-[13px] font-semibold text-ink">Images</p>
+        <div className="mt-1.5 flex gap-4 text-[13px] text-ink">
+          <label className="flex cursor-pointer items-center gap-2"><input type="radio" checked={!multiple} onChange={() => { setMultiple(false); setItems((p) => p.slice(0, 1)); }} className="accent-brand" /> Single image</label>
+          <label className="flex cursor-pointer items-center gap-2"><input type="radio" checked={multiple} onChange={() => setMultiple(true)} className="accent-brand" /> Multiple images</label>
+        </div>
+        {!cur && (
+          <label className="mt-3 flex cursor-pointer flex-col items-center gap-1 rounded-xl border border-dashed border-line bg-surface2 px-3 py-4 text-center hover:border-brand">
+            <Upload size={18} className="text-ink" />
+            <span className="text-[13px] font-medium text-ink">Drag &amp; drop images here</span>
+            <span className="text-[11px] text-muted">Browse files · JPG/PNG · up to 5 MB each · max 10 images</span>
+            <input type="file" accept="image/png,image/jpeg" multiple={multiple} className="sr-only" onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} />
+          </label>
+        )}
       {err && <p className="text-xs text-red-500">{err}</p>}
       {cur && (
-        <div className="card-flat overflow-hidden">
-          <div className="flex items-center justify-between border-b border-line px-4 py-2.5">
-            <p className="text-[13px] font-semibold">Edit image</p>
-            <div className="flex gap-2"><button type="button" className="btn-secondary btn-sm" onClick={() => setSel(null)}>Cancel</button><button type="button" disabled={busy} className="btn-primary btn-sm" onClick={apply}>{busy ? 'Saving…' : 'Apply'}</button></div>
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4" style={{ background: 'linear-gradient(135deg,#231F20 0%,#1C3345 35%,#1B9BEF 100%)' }}>
+        <div className="max-h-full w-full max-w-[1040px] overflow-y-auto rounded-3xl bg-surface shadow-pop">
+          <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
+            <button type="button" className="btn-secondary btn-sm" onClick={() => setSel(null)}>Cancel</button>
+            <p className="text-[13px] font-semibold text-ink">Edit image</p>
+            <button type="button" disabled={busy} className="btn-primary btn-sm px-5" onClick={() => apply()}>{busy ? 'Saving…' : 'Done'}</button>
           </div>
-          <div className="grid gap-4 p-4 lg:grid-cols-[1fr_280px]">
-            <div className="relative flex min-h-[260px] items-center justify-center overflow-hidden rounded-lg bg-charcoal p-3">
+          <div className="grid lg:grid-cols-[1fr_340px]">
+            <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-gradient-to-br from-charcoal via-navy to-brand p-6">
+              <span className="absolute left-4 top-4 rounded bg-brand px-2 py-1 text-[11px] font-medium text-white">{dims}</span>
               <div ref={wrap} className="relative">
-                <canvas ref={canvas} className="block max-h-[420px] max-w-full" />
+                <canvas ref={canvas} className="block max-h-[400px] max-w-full" />
                 {draft.ratio === 'free' && draft.crop ? (
                   <CropBox crop={draft.crop} box={wrap} onChange={(c) => setDraft((d) => ({ ...d, crop: c }))} />
                 ) : (
-                  <div aria-hidden className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 border border-white/70">
-                    {Array.from({ length: 9 }).map((_, i) => <span key={i} className="border border-white/30" />)}
+                  <div aria-hidden className="pointer-events-none absolute inset-0 grid grid-cols-3 grid-rows-3 border-2 border-white">
+                    {Array.from({ length: 9 }).map((_, i) => <span key={i} className="border border-white/25" />)}
                   </div>
                 )}
               </div>
             </div>
-            <div className="space-y-4 text-xs">
+            <div className="space-y-4 p-5 text-xs">
               <div>
-                <p className="label">Aspect ratio</p>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-brand">Aspect ratio</p>
                 {draft.ratio === 'free' && <p className="mb-1.5 text-[11px] text-faint">Drag the box or its handles to crop freely.</p>}
                 <div className="flex flex-wrap gap-1.5">{RATIOS.map(([k, l]) => <button key={k} type="button" onClick={() => set({ ratio: k })} className={cn('chip', draft.ratio === k && 'chip-active')}>{l}</button>)}</div>
               </div>
               <div>
-                <p className="label">Rotate &amp; flip</p>
-                <div className="flex gap-1.5">
-                  <button type="button" title="Rotate left" className="btn-secondary btn-sm" onClick={() => set({ rot: (draft.rot + 3) % 4 })}><RotateCcw size={14} /></button>
-                  <button type="button" title="Rotate right" className="btn-secondary btn-sm" onClick={() => set({ rot: (draft.rot + 1) % 4 })}><RotateCw size={14} /></button>
-                  <button type="button" title="Flip horizontal" className={cn('btn-secondary btn-sm', draft.flipH && 'border-brand')} onClick={() => set({ flipH: !draft.flipH })}><FlipHorizontal size={14} /></button>
-                  <button type="button" title="Flip vertical" className={cn('btn-secondary btn-sm', draft.flipV && 'border-brand')} onClick={() => set({ flipV: !draft.flipV })}><FlipVertical size={14} /></button>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-brand">Rotate</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" className="btn-secondary h-9 justify-center gap-1.5" onClick={() => set({ rot: (draft.rot + 3) % 4 })}><RotateCcw size={14} /> Left</button>
+                  <button type="button" className="btn-secondary h-9 justify-center gap-1.5" onClick={() => set({ rot: (draft.rot + 1) % 4 })}><RotateCw size={14} /> Right</button>
                 </div>
               </div>
-              <div><label className="label">Zoom · {draft.zoom.toFixed(2)}×</label><input type="range" min={1} max={3} step={0.01} value={draft.zoom} onChange={(e) => set({ zoom: Number(e.target.value) })} className="w-full accent-brand" /></div>
-              <div><label className="label">Straighten · {draft.angle}°</label><input type="range" min={-30} max={30} step={1} value={draft.angle} onChange={(e) => set({ angle: Number(e.target.value) })} className="w-full accent-brand" /></div>
-              <button type="button" className="btn-ghost btn-sm" onClick={() => redraw(DEF)}><Undo2 size={13} /> Reset</button>
+              <div>
+                <p className="mb-2 text-[11px] font-semibold uppercase tracking-wide text-brand">Flip</p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button type="button" className={cn('btn-secondary h-9 justify-center gap-1.5', draft.flipH && 'border-brand')} onClick={() => set({ flipH: !draft.flipH })}><FlipHorizontal size={14} /> Horizontal</button>
+                  <button type="button" className={cn('btn-secondary h-9 justify-center gap-1.5', draft.flipV && 'border-brand')} onClick={() => set({ flipV: !draft.flipV })}><FlipVertical size={14} /> Vertical</button>
+                </div>
+              </div>
+              <div><div className="flex justify-between text-[11px] text-brand"><span>Zoom</span><span>{draft.zoom.toFixed(1)}×</span></div><input type="range" min={1} max={3} step={0.01} value={draft.zoom} onChange={(e) => set({ zoom: Number(e.target.value) })} className="mt-1 w-full accent-brand" /></div>
+              <div><div className="flex justify-between text-[11px] text-brand"><span>Straighten</span><span>{draft.angle}°</span></div><input type="range" min={-30} max={30} step={1} value={draft.angle} onChange={(e) => set({ angle: Number(e.target.value) })} className="mt-1 w-full accent-brand" /></div>
+              <button type="button" className="btn-secondary h-9 px-4" onClick={() => redraw(DEF)}><Undo2 size={13} className="mr-1.5" /> Reset</button>
             </div>
           </div>
+          <div className="flex items-center gap-2.5 border-t border-line px-5 py-4">
+            {items.map((i, n) => (
+              <button key={i.id} type="button" onClick={() => (i.id === cur.id ? null : apply(i.id))} className={cn('flex h-14 w-14 items-center justify-center rounded-xl bg-tint text-[11px] font-semibold text-brand-dark', i.id === cur.id ? 'border-2 border-brand' : 'border border-line')}>{n + 1}</button>
+            ))}
+            {multiple && items.length < 10 && <label className="flex h-14 w-14 cursor-pointer items-center justify-center rounded-xl border border-dashed border-line text-lg text-muted">+<input type="file" accept="image/png,image/jpeg" multiple className="sr-only" onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} /></label>}
+            <p className="ml-auto text-[11px] text-faint">Edits apply per image · drag to reorder</p>
+          </div>
+        </div>
         </div>
       )}
       {items.length > 0 && (
-        <div>
-          <div className="flex flex-wrap gap-2">
+        <div className="mt-3">
+          <div className="grid grid-cols-3 gap-2">
             {items.map((i, idx) => (
-              <div key={i.id} className={cn('group relative h-20 w-20 overflow-hidden rounded-lg border-2', sel === i.id ? 'border-brand' : 'border-line')}>
+              <div key={i.id} className={cn('relative aspect-square overflow-hidden rounded-xl border-2', sel === i.id ? 'border-brand' : 'border-transparent')}>
                 <button type="button" onClick={() => setSel(i.id)} className="h-full w-full" title="Edit">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img src={i.url} alt="" className="h-full w-full object-cover" />
                 </button>
-                {idx === 0 && <span className="absolute left-1 top-1 rounded bg-brand px-1 text-[9px] font-bold text-white">COVER</span>}
-                <button type="button" aria-label="Remove" onClick={() => remove(i.id)} className="absolute right-1 top-1 hidden rounded bg-black/60 p-1 text-white group-hover:block"><Trash2 size={11} /></button>
+                {idx === 0 && <span className="absolute left-1.5 top-1.5 rounded bg-brand px-1.5 text-[10px] font-semibold text-white">Cover</span>}
+                <button type="button" aria-label="Remove" onClick={() => remove(i.id)} className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-[11px] leading-none text-white">×</button>
+                <span className="absolute bottom-1.5 left-1.5 flex h-5 w-5 items-center justify-center rounded bg-white text-[10px] font-semibold text-ink">{idx + 1}</span>
               </div>
             ))}
-            {multiple && !cur && (
-              <label className="flex h-20 w-20 cursor-pointer items-center justify-center rounded-lg border-2 border-dashed border-line text-brand hover:border-brand">
-                <ImagePlus size={18} /><input type="file" accept="image/*" multiple className="sr-only" onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} />
+            {multiple && !cur && items.length < 10 && (
+              <label className="flex aspect-square cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed border-line text-xs text-muted hover:border-brand">
+                <span className="text-lg leading-none text-ink">+</span>Add more
+                <input type="file" accept="image/png,image/jpeg" multiple className="sr-only" onChange={(e) => { onFiles(e.target.files); e.target.value = ''; }} />
               </label>
             )}
           </div>
-          <p className="mt-1.5 text-[11px] text-faint">{items.length} image{items.length > 1 ? 's' : ''} · the first image is used as the cover</p>
+          <p className="mt-2 text-[11px] leading-snug text-muted">Drag thumbnails to reorder · first image is the cover · each image can be cropped, rotated or flipped before publishing.</p>
+          <div className="mt-2.5 flex gap-2">
+            <button type="button" onClick={() => setSel(sel ? null : items[0].id)} className="btn-secondary btn-sm gap-1.5"><Crop size={14} /> Edit image</button>
+            <button type="button" onClick={() => { setItems([]); setSel(null); }} className="btn-secondary btn-sm">Remove all</button>
+          </div>
         </div>
       )}
+      </div>
     </div>
   );
 }

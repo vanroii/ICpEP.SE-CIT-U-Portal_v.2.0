@@ -1,11 +1,10 @@
 import { createServerClient, type CookieOptions } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
-import { SUPABASE_KEY, SUPABASE_URL, hasSupabase } from '@/lib/env';
+import { SUPABASE_KEY, SUPABASE_URL } from '@/lib/env';
 
 /** Refreshes the Supabase auth cookie and returns whether a user is signed in. */
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!hasSupabase) return { response, signedIn: Boolean(request.cookies.get('demo_role')) };
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_KEY, {
     cookies: {
       getAll: () => request.cookies.getAll(),

@@ -1,15 +1,8 @@
-import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { hasSupabase } from './env';
-import { DEMO_PROFILES } from './mock';
 import { supabaseServer } from './supabase/server';
 import type { Profile, Role } from './types';
 
 export async function getProfile(): Promise<Profile | null> {
-  if (!hasSupabase) {
-    const r = cookies().get('demo_role')?.value as Role | undefined;
-    return r && DEMO_PROFILES[r] ? DEMO_PROFILES[r] : null;
-  }
   try {
     const sb = supabaseServer();
     const { data: u } = await sb.auth.getUser();

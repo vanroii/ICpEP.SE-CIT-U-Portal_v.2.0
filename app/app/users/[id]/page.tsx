@@ -8,5 +8,5 @@ export default async function UserPage({ params, searchParams }: { params: { id:
   const u = await getUser(params.id);
   if (!u) notFound();
   const self = u.id === me.id;
-  return <ProfileCard self={self} user={u} tab={searchParams.tab} base={`/app/users/${u.id}`} activity={await profileActivity(u.id)} actions={self ? <Link href="/app/profile/edit" className="btn-primary">Edit Profile</Link> : <Link href={`/app/messages?new=1&to=${u.id}&q=${encodeURIComponent(u.full_name)}`} className="btn-primary">Message</Link>} />;
+  return <ProfileCard self={self} user={u} tab={searchParams.tab} base={`/app/users/${u.id}`} activity={await profileActivity(u.id)} actions={self ? <Link href="/app/profile/edit" className="btn-primary">Edit Profile</Link> : <Link href={`/app/messages?new=1&to=${u.id}&q=${encodeURIComponent(u.full_name)}`} className="btn-primary">Send Message</Link>} />;
 }

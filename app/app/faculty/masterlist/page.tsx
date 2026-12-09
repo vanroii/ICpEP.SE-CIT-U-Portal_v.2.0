@@ -1,9 +1,17 @@
 import { requireRole } from '@/lib/session';
-import { listUploads } from '@/lib/data';
+import { listRecords, listUploads } from '@/lib/data';
 import { PageHeader } from '@/components/ui';
-import { UploadPanel } from '@/components/MasterlistView';
+import { UploadCard } from '@/components/MasterlistView';
+import { StoredRecords, UploadHistory } from '@/components/MasterTables';
 export const metadata = { title: 'Student Masterlist' };
-export default async function Page() {
+export default async function Page({ searchParams }: { searchParams: { q?: string; page?: string; year?: string } }) {
   await requireRole(['faculty', 'admin']);
-  return (<><PageHeader title="Student Masterlist" sub="Upload the official list of CpE students used to verify registrations." /><UploadPanel kind="student" uploads={await listUploads('student')} /></>);
+  const [uploads, records] = await Promise.all([listUploads('student'), listRecords('student', searchParams.q)]);
+  return (
+    <>
+      <PageHeader title="Student Masterlist" sub="Upload the student masterlist used to verify student records." />
+      <div className="grid items-start gap-5 lg:grid-cols-2"><UploadCard kind="student" title="Upload student masterlist" cols="student number, full name, program, year level" /><UploadHistory uploads={uploads} /></div>
+      <div className="mt-5"><StoredRecords student year={searchParams.year} rows={records} q={searchParams.q} page={+(searchParams.page || 1)} base="/app/faculty/masterlist" /></div>
+    </>
+  );
 }

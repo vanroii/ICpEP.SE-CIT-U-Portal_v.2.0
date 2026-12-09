@@ -1,20 +1,31 @@
+'use client';
+import { useRef, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { uploadMasterlist } from '@/lib/actions';
-import { Table } from './ui';
-import { fmtDate } from '@/lib/utils';
-import type { Upload as U } from '@/lib/types';
 
-export function UploadPanel({ kind, uploads }: { kind: 'member' | 'student'; uploads: U[] }) {
+export function UploadCard({ kind, title, cols }: { kind: 'member' | 'student'; title: string; cols: string }) {
+  const ref = useRef<HTMLInputElement>(null);
+  const [name, setName] = useState('');
+  const [drag, setDrag] = useState(false);
   return (
-    <div className="space-y-4">
-      <form action={uploadMasterlist} encType="multipart/form-data" className="card flex flex-wrap items-center gap-4 p-5">
-        <input type="hidden" name="kind" value={kind} />
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-tint text-brand-dark dark:text-brand-light"><Upload size={18} /></span>
-        <div className="min-w-0 flex-1"><p className="text-[13px] font-semibold">Upload {kind === 'member' ? 'member' : 'student'} masterlist</p><p className="text-xs text-muted">.csv or .xlsx with columns: Student Number, Full Name (or First/Last Name), Program, Year Level.</p></div>
-        <input type="file" name="file" accept=".csv,.xlsx,.xls" required className="input h-auto max-w-[260px] py-2 text-xs" />
-        <button className="btn-primary">Upload</button>
-      </form>
-      <Table head={['File', 'Records', 'Uploaded by', 'Date']} empty={!uploads.length}>{uploads.map((u) => <tr key={u.id}><td className="td font-medium">{u.file_name}</td><td className="td">{u.record_count}</td><td className="td text-muted">{u.uploaded_by}</td><td className="td text-muted">{fmtDate(u.created_at)}</td></tr>)}</Table>
-    </div>
+    <form action={uploadMasterlist} encType="multipart/form-data" className="card p-5">
+      <input type="hidden" name="kind" value={kind} />
+      <h2 className="text-[17px] font-bold text-ink">{title}</h2>
+      <div
+        onDragOver={(e) => { e.preventDefault(); setDrag(true); }} onDragLeave={() => setDrag(false)}
+        onDrop={(e) => { e.preventDefault(); setDrag(false); if (e.dataTransfer.files[0] && ref.current) { ref.current.files = e.dataTransfer.files; setName(e.dataTransfer.files[0].name); } }}
+        className={`mt-3 flex min-h-[190px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-6 text-center ${drag ? 'border-brand bg-tint' : 'border-brand/60'}`}>
+        <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-line bg-surface text-brand-dark"><Upload size={15} /></span>
+        <p className="text-sm font-semibold text-ink">Drag and drop a .csv or .xlsx file</p>
+        <p className="text-xs text-muted">Required columns: {cols}</p>
+        <button type="button" onClick={() => ref.current?.click()} className="btn-secondary">Choose File</button>
+        <input ref={ref} type="file" name="file" accept=".csv,.xlsx,.xls" required className="sr-only" onChange={(e) => setName(e.target.files?.[0]?.name || '')} />
+      </div>
+      {name && <p className="mt-3 rounded-lg bg-tint px-3 py-2.5 text-xs text-ink">✓ {name} · ready to upload</p>}
+      <div className="mt-3 flex justify-end gap-3">
+        <button type="button" onClick={() => { setName(''); if (ref.current) ref.current.value = ''; }} className="btn-secondary px-6">Cancel</button>
+        <button className="btn-primary">Upload &amp; Save Records</button>
+      </div>
+    </form>
   );
 }

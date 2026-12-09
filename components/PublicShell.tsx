@@ -17,14 +17,13 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
           <Link href="/" className="flex items-center gap-2.5"><Logo size={40} /><span className="text-[17px] font-bold tracking-tight text-ink">ICpEP.SE CIT-U</span></Link>
           <PublicNavLinks />
           <div className="flex items-center gap-2.5">
-            <ThemeToggle />
             {me ? <Link href={me.role === 'admin' ? '/app/admin' : '/app/home'} className="btn-primary h-10 px-5">Go to portal</Link> : <><Link href="/login" className="btn-secondary h-10 px-5 text-[13px]">Log In</Link><Link href="/register" className="btn-primary h-10 px-5 text-[13px]">Register</Link></>}
           </div>
         </div>
         <nav className="flex gap-4 overflow-x-auto border-t border-line px-5 py-2 md:hidden">{[['Home', '/'], ['Events', '/events'], ['News', '/news'], ['About', '/about'], ['Officers', '/about#officers'], ['Contact', '/contact']].map(([l, h]) => <Link key={l} href={h} className="whitespace-nowrap text-xs text-muted">{l}</Link>)}</nav>
       </header>
       <main className="flex-1">{children}</main>
-      <footer className="text-white" style={{ background: 'linear-gradient(160deg,#231F20 0%,#1C3345 30%,#1B9BEF 100%)' }}>
+      <footer className="footer-grad text-white">
         <div className="mx-auto grid max-w-[1440px] gap-10 px-5 py-10 sm:px-8 md:grid-cols-[1.3fr_1fr_1fr_1.2fr] lg:px-16">
           <div><p className="text-[17px] font-bold">ICpEP.SE CIT-U</p><p className="mt-3 max-w-xs text-[13px] leading-relaxed text-white/85">Institute of Computer Engineers of the Philippines – Student Edition, Cebu Institute of Technology – University</p></div>
           <div><p className="mb-3 text-sm font-semibold">Quick Links</p><ul className="space-y-2 text-[13px] text-white/85">{quick.map(([l, h]) => <li key={l}><Link href={h} className="hover:underline">{l}</Link></li>)}</ul></div>
@@ -32,6 +31,9 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
           <div><p className="mb-3 text-sm font-semibold">Contact</p><ul className="space-y-2 text-[13px] text-white/85"><li>{o.email}</li><li>{o.office}</li><li><Link href="/contact" className="hover:underline">Facebook · Instagram</Link></li></ul></div>
         </div>
       </footer>
+      <div className="fixed bottom-5 right-5 z-40 rounded-full shadow-pop">
+        <ThemeToggle />
+      </div>
     </div>
   );
 }

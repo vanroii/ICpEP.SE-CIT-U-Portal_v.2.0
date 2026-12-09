@@ -1,19 +1,35 @@
 import Link from 'next/link';
 import { requireRole } from '@/lib/session';
-import { analytics, auditLog } from '@/lib/data';
-import { PageHeader, Stat, Table } from '@/components/ui';
-export const metadata = { title: 'Admin Dashboard' };
+import { adminStats, auditLog } from '@/lib/data';
+import { PageHeader } from '@/components/ui';
+import { Bars, StatCard } from '@/components/Bars';
+export const metadata = { title: 'Administrator Dashboard' };
 export default async function Admin() {
   await requireRole(['admin']);
-  const [a, log] = await Promise.all([analytics(), auditLog()]);
-  const quick = [['Add user', '/app/admin/users/new'], ['Roles & permissions', '/app/admin/roles'], ['Content moderation', '/app/admin/moderation'], ['System settings', '/app/admin/settings']];
+  const [a, log] = await Promise.all([adminStats(), auditLog()]);
+  const roles: [string, number][] = [['Student (Non-Member)', a.roles.non_member], ['Student (Member)', a.roles.member], ['ICpEP Officer', a.roles.officer], ['Faculty / Adviser', a.roles.faculty], ['Administrator', a.roles.admin]];
+  const quick: [string, string][] = [['Assign / Change Role', '/app/admin/users'], ['Moderate Content', '/app/admin/moderation'], ['Open System Settings', '/app/admin/settings']];
+  const th = 'px-4 py-2.5 text-left text-xs font-semibold text-ink';
   return (
     <>
-      <PageHeader title="Admin dashboard" sub="System overview and quick actions." />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><Stat label="Total users" value={a.students} /><Stat label="ICpEP members" value={a.members} /><Stat label="Content items" value={a.posts + a.events} /><Stat label="Pending applications" value={a.pending} /></div>
-      <div className="mb-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{quick.map(([l, h]) => <Link key={h} href={h} className="card px-5 py-4 text-[13px] font-semibold hover:bg-surface2">{l} →</Link>)}</div>
-      <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-semibold">Recent activity</h2><Link href="/app/admin/audit" className="text-xs font-medium text-brand-dark dark:text-brand-light">View audit log</Link></div>
-      <Table head={['When', 'Actor', 'Action', 'Target']}>{log.slice(0, 6).map((l) => <tr key={l.id}><td className="td text-muted">{l.when}</td><td className="td font-medium">{l.actor}</td><td className="td">{l.action}</td><td className="td text-muted">{l.target}</td></tr>)}</Table>
+      <PageHeader title="Administrator Dashboard" sub="System access, users and content at a glance." />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <StatCard title="Total users" value={a.total} sub="All roles" /><StatCard title="Active accounts" value={a.active} sub="Can log in" /><StatCard title="Deactivated" value={a.deactivated} sub="Access blocked" /><StatCard title="Content items" value={a.content} sub="Published + drafts" />
+      </div>
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1fr_1fr]">
+        <section className="card p-5"><h2 className="text-[17px] font-bold text-ink">Users by role</h2>
+          <div className="mt-3 overflow-hidden rounded-xl border border-line"><table className="w-full text-[13px]"><thead className="bg-tint"><tr><th className={th}>Role</th><th className={th}>Users</th></tr></thead><tbody className="divide-y divide-line">{roles.map(([l, n]) => <tr key={l}><td className="px-4 py-3">{l}</td><td className="px-4 py-3">{n}</td></tr>)}</tbody></table></div></section>
+        <section className="card p-5"><h2 className="text-[17px] font-bold text-ink">Quick actions</h2>
+          <div className="mt-3 space-y-2.5"><Link href="/app/admin/users/new" className="flex h-10 w-full items-center justify-center rounded-lg bg-charcoal text-sm font-semibold text-white">+ Create User Account</Link>
+            {quick.map(([l, h]) => <Link key={h} href={h} className="btn-secondary flex h-10 w-full items-center justify-center">{l}</Link>)}</div></section>
+      </div>
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1fr_1fr]">
+        <section className="card p-5"><h2 className="text-[17px] font-bold text-ink">Recent system activity</h2>
+          <ul className="mt-3 divide-y divide-line overflow-hidden rounded-xl border border-line">{log.slice(0, 4).map((l, i) => (
+            <li key={l.id} className="flex items-center gap-3 px-4 py-3 text-[13px]"><span className="h-4 w-4 shrink-0 rounded border border-line" /><span className="min-w-0 flex-1"><span className="block truncate font-medium text-ink">{l.action}: {l.target}</span><span className="text-xs text-muted">{l.actor} · {l.when}</span></span>{i < 2 && <span className="h-2 w-2 rounded-full bg-brand" />}</li>))}</ul>
+          <Link href="/app/admin/audit" className="mt-3 inline-block text-[13px] font-medium text-brand-dark">Open audit log →</Link></section>
+        <Bars title="New accounts per month" values={a.perMonth} labels={a.labels} />
+      </div>
     </>
   );
 }

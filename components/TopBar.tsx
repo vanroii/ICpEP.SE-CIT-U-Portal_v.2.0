@@ -31,26 +31,27 @@ export function TopBar({ name, avatar, notifications }: { name: string; avatar?:
             {unread > 0 && <span className="absolute right-1 top-1 h-2 w-2 rounded-full bg-brand ring-2 ring-surface" />}
           </button>
           {open && (
-            <div className="absolute right-0 mt-2 w-80 overflow-hidden rounded-xl border border-line bg-surface shadow-pop">
-              <div className="flex items-center justify-between border-b border-line px-4 py-3">
-                <p className="text-sm font-semibold">Notifications</p>
-                <form action={markAllNotificationsRead}><button className="text-xs font-medium text-brand-dark hover:underline dark:text-brand-light">Mark all as read</button></form>
+            <div className="absolute right-0 mt-2 w-[360px] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-line bg-surface shadow-pop">
+              <div className="flex items-center justify-between px-4 py-3">
+                <p className="text-[15px] font-semibold text-ink">Notifications</p>
+                <form action={markAllNotificationsRead}><button className="text-xs text-muted hover:text-ink">Mark all as read</button></form>
               </div>
-              <ul className="max-h-80 divide-y divide-line overflow-y-auto">
-                {notifications.slice(0, 6).map((n) => (
-                  <li key={n.id}>
+              <ul className="max-h-[340px] divide-y divide-line overflow-y-auto border-t border-line">
+                {notifications.slice(0, 4).map((n) => (
+                  <li key={n.id} className={n.read ? '' : 'bg-tint/60'}>
                     <form action={markNotificationRead}>
                       <input type="hidden" name="id" value={n.id} /><input type="hidden" name="link" value={n.link || ''} />
-                      <button className="flex w-full items-start gap-2.5 px-4 py-3 text-left hover:bg-surface2">
-                        <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${n.read ? 'bg-transparent' : 'bg-brand'}`} />
-                        <span className="min-w-0"><span className="block text-[13px] font-medium text-ink">{n.title}</span>{n.body && <span className="block truncate text-xs text-muted">{n.body}</span>}<span className="text-[11px] text-faint">{timeAgo(n.created_at)}</span></span>
+                      <button className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-surface2">
+                        <span className="h-9 w-9 shrink-0 rounded-full bg-gradient-to-br from-navy to-brand" />
+                        <span className="min-w-0 flex-1 leading-snug"><span className={`block truncate text-[13px] text-ink ${n.read ? 'font-medium' : 'font-bold'}`}>{n.title}</span>{n.body && <span className="block truncate text-xs text-muted">{n.body}</span>}</span>
+                        <span className="flex shrink-0 items-center gap-2 text-[11px] text-muted">{timeAgo(n.created_at)}<span className={`h-1.5 w-1.5 rounded-full ${n.read ? 'bg-transparent' : 'bg-brand'}`} /></span>
                       </button>
                     </form>
                   </li>
                 ))}
                 {!notifications.length && <li className="px-4 py-8 text-center text-xs text-muted">You are all caught up.</li>}
               </ul>
-              <Link href="/app/notifications" onClick={() => setOpen(false)} className="block border-t border-line px-4 py-2.5 text-center text-xs font-medium text-brand-dark hover:bg-surface2 dark:text-brand-light">View all notifications</Link>
+              <Link href="/app/notifications" onClick={() => setOpen(false)} className="block border-t border-line px-4 py-3 text-center text-[13px] font-medium text-ink hover:bg-surface2">View all notifications</Link>
             </div>
           )}
         </div>

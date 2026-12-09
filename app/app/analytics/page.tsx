@@ -1,24 +1,28 @@
 import { requireRole } from '@/lib/session';
 import { analytics } from '@/lib/data';
-import { PageHeader, Stat } from '@/components/ui';
+import { PageHeader } from '@/components/ui';
+import { Bars } from '@/components/Bars';
 export const metadata = { title: 'Analytics' };
+
 export default async function Analytics() {
   await requireRole(['officer', 'faculty', 'admin']);
   const a = await analytics();
-  const max = Math.max(1, ...a.byMonth);
-  const split = a.students ? Math.round((a.members / a.students) * 100) : 0;
+  const stat = (t: string, v: string | number, s: string) => <div className="card p-5"><p className="text-xs text-muted">{t}</p><p className="mt-1 text-[30px] font-bold leading-tight text-ink">{v}</p><p className="mt-1 text-xs text-muted">{s}</p></div>;
+  const rows: [string, number][] = [['Events published', a.events], ['Posts & announcements', a.posts], ['Comments', a.comments], ['Messages sent', a.messages]];
   return (
     <>
-      <PageHeader title="Analytics" sub="Membership, event participation and engagement overview." />
-      <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"><Stat label="Total members" value={a.totalMembers} /><Stat label="Event registrations" value={a.registrations} /><Stat label="Avg. participation" value={`${a.avgParticipation}%`} /><Stat label="Active users" value={a.activeUsers} /></div>
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
-        <section className="card p-5"><h2 className="mb-4 text-sm font-semibold">Event registrations per month</h2>
-          <div className="flex h-52 items-end gap-3">{a.byMonth.map((v, i) => <div key={i} className="flex flex-1 flex-col items-center gap-1.5"><span className="text-[10px] text-muted">{v}</span><div className="w-full rounded-t-md bg-gradient-to-t from-brand-dark to-brand" style={{ height: `${(v / max) * 100}%`, minHeight: 4 }} /><span className="text-[11px] text-faint">{a.monthLabels[i]}</span></div>)}</div></section>
-        <section className="card p-5"><h2 className="mb-4 text-sm font-semibold">Members vs. non-members</h2>
-          <div className="mx-auto h-36 w-36 rounded-full" style={{ background: `conic-gradient(#1B9BEF 0 ${split}%, var(--tint) ${split}% 100%)` }}><div className="relative left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-surface text-lg font-bold">{split}%</div></div>
-          <p className="mt-4 text-center text-xs text-muted">{a.members} members · {a.nonMembers} non-members</p></section>
+      <PageHeader title="Analytics" sub="Summarized statistics computed from system records." actions={<select className="input w-[200px]" aria-label="School year" defaultValue="2025"><option value="2025">School year 2025–2026</option><option value="2024">School year 2024–2025</option></select>} />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {stat('Total members', a.totalMembers, 'Member')}{stat('Non-Members', a.nonMembers, 'Registered students')}{stat('Event registrations', a.registrations, 'This school year')}{stat('Avg. participation', `${a.avgParticipation}%`, 'Attended / registered')}
       </div>
-      <section className="card mt-6 p-5"><h2 className="mb-3 text-sm font-semibold">Top events by registrations</h2><ul className="space-y-3">{a.top.map((t) => <li key={t.title}><div className="mb-1 flex justify-between text-[13px]"><span>{t.title}</span><span className="text-muted">{t.n}</span></div><div className="h-2 rounded-full bg-tint"><div className="h-full rounded-full bg-gradient-to-r from-brand to-brand-dark" style={{ width: `${(t.n / (a.top[0]?.n || 1)) * 100}%` }} /></div></li>)}{!a.top.length && <li className="text-xs text-muted">No data yet.</li>}</ul></section>
+      <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <Bars title="Members vs Non-Members by year level" values={a.byYear} labels={a.yearLabels} />
+        <Bars title="Event registrations per month" values={a.byMonth} labels={a.monthLabels} />
+        <Bars title="Event participation (attended)" values={a.partic} labels={a.particLabels} />
+        <section className="card p-5"><h2 className="text-[17px] font-bold text-ink">Organization activity</h2>
+          <div className="mt-3 overflow-hidden rounded-xl border border-line"><table className="w-full text-[13px]"><thead className="bg-tint"><tr><th className="px-4 py-2.5 text-left text-xs font-semibold">Activity</th><th className="px-4 py-2.5 text-left text-xs font-semibold">Count</th></tr></thead>
+            <tbody className="divide-y divide-line">{rows.map(([k, v]) => <tr key={k}><td className="px-4 py-3">{k}</td><td className="px-4 py-3">{v}</td></tr>)}</tbody></table></div></section>
+      </div>
     </>
   );
 }

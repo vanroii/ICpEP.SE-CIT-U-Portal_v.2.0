@@ -20,7 +20,7 @@ Copy `.env.local.example` → `.env.local` and fill in:
 - `SUPABASE_SERVICE_ROLE_KEY` – server only, needed for *Admin → Create user*. Never commit it.
 - `NEXT_PUBLIC_SITE_URL` – e.g. `http://localhost:3000`
 
-Without the anon key the app runs in **demo mode** (sample data; the login page offers one-click role previews).
+The app needs the URL and anon key to start; there is no demo mode. It will stop with a clear error if either is missing.
 
 ## 3. Run
 ```bash
@@ -32,8 +32,8 @@ Deploy to Vercel: import the GitHub repo and add the same environment variables.
 
 ## Structure
 - `app/(public)` landing, news, events, announcements, about, contact
-- `app/(auth)` login, register, forgot/reset password, check-email, access-denied
+- `app/(auth)` login, register, forgot/reset password, check-email, 
 - `app/app/*` signed-in area: home feed, events/calendar, registrations, membership, profile, messages, notifications,
   officer / faculty / admin sections, content management, mail, analytics
-- `lib/actions.ts` server actions · `lib/data.ts` queries (Supabase with demo fallback) · `supabase/` SQL
+- `lib/actions.ts` server actions · `lib/data.ts` queries (Supabase) · `supabase/` SQL
 - Palette from the ICpEP logo (#1B9BEF blue, #231F20 charcoal) with CSS-variable light/dark themes.

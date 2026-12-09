@@ -32,7 +32,7 @@ export function ProfileCard({ user, activity = [], actions, self = false, base =
           {user.role !== 'admin' && <span className="rounded-full bg-tint px-3 py-1 text-[11px] font-medium text-ink">{user.role === 'faculty' ? 'Faculty Adviser' : user.role === 'officer' ? 'ICpEP Officer' : 'CpE Student'}</span>}
           {user.role === 'admin' && <span className="rounded-full bg-tint px-3 py-1 text-[11px] font-medium text-ink">Administrator</span>}
           {(user.role === 'member' || user.role === 'officer') && <span className="rounded-full bg-brand px-3 py-1 text-[11px] font-medium text-white">ICpEP Member</span>}
-          <span className="rounded-full border border-line px-3 py-1 text-[11px] font-medium text-ink">Online</span>
+          <span className="rounded-full border border-line px-3 py-1 text-[11px] font-medium text-ink">{self ? 'Online' : 'Active 2h ago'}</span>
         </div>
         <div className="mt-6"><UnderlineTabs current={tab} items={[{ key: 'about', label: 'About', href: link('about') }, { key: 'activity', label: 'Activity', href: link('activity') }, { key: 'mutual', label: 'Mutual events', href: link('mutual') }]} /></div>
         <div className="mt-5 grid gap-4 md:grid-cols-[1fr_300px]">
@@ -48,6 +48,7 @@ export function ProfileCard({ user, activity = [], actions, self = false, base =
             <Box title="Member since"><p className="text-sm text-ink">{fmtDate(user.created_at, { month: 'long', day: 'numeric', year: 'numeric' })}</p></Box>
             <Box title="Roles"><div className="flex flex-wrap gap-2">{roles.map((r) => <RolePill key={r}>{r}</RolePill>)}</div></Box>
             {(user.program || user.year_level) && <Box title="Program & year"><p className="text-sm text-ink">{[user.program, user.year_level].filter(Boolean).join(' · ')}</p></Box>}
+            {!self && <Box title="Contact"><p className="text-sm text-muted">Hidden by privacy settings</p></Box>}
             {self && <Box title="Contact (only you can see this)"><p className="text-sm leading-relaxed text-ink">{user.email}{user.contact && <><br />{user.contact}</>}</p></Box>}
           </div>
         </div>

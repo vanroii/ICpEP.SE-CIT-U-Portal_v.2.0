@@ -27,6 +27,7 @@ export const MOCK_POSTS: Post[] = [
   { id: 'p8', type: 'announcement', title: 'Foundation Week schedule', summary: 'The Foundation Week schedule of activities is now available.', body: 'The Foundation Week schedule of activities is now available. Check the events page for details.', media: [], visibility: 'public', status: 'published', author: officer1, registered: 0, registration_open: false, likes: 14, liked: false, comments: 2, created_at: ago(50), published_at: ago(50) },
   { id: 'p9', type: 'news', title: 'Featured news headline placeholder', summary: 'Featured story from the organization with key highlights for the semester.', body: 'Featured story body.', media: ['cover'], visibility: 'public', status: 'published', author: officer2, registered: 0, registration_open: false, likes: 40, liked: false, comments: 6, created_at: '2026-03-08T07:00:00Z', published_at: '2026-03-08T07:00:00Z' },
   { id: 'p10', type: 'post', title: 'Welcome to the new portal', summary: 'The new ICpEP.SE CIT-U portal is live – register, join events and message officers.', body: 'The portal brings events, news and membership together.', media: [], visibility: 'public', status: 'published', author: officer1, registered: 0, registration_open: false, likes: 8, liked: false, comments: 1, created_at: ago(120), published_at: ago(120) },
+  { id: 'p12', type: 'event', title: 'Old event 2025', summary: 'Archived event from last year.', body: 'Archived.', media: [], visibility: 'public', status: 'archived', author: officer1, event_date: '2025-12-10', registered: 20, registration_open: false, likes: 0, liked: false, comments: 0, created_at: '2025-12-10T08:00:00Z' },
   { id: 'p11', type: 'news', title: 'Draft: Foundation Week recap', summary: 'Draft summary for the upcoming recap article.', body: 'Draft', media: [], visibility: 'public', status: 'draft', author: officer1, registered: 0, registration_open: false, likes: 0, liked: false, comments: 0, created_at: ago(10) },
 ];
 
@@ -76,16 +77,22 @@ const MAILS: Mail[] = [
   { id: 'ml7', from: 'ICpEP President', from_role: 'officer', to: 'Faculty Adviser', subject: 'Re: Approval needed: Tech Talk Series budget', preview: 'Received. We will send the revised figures on Thursday.', body: 'Received. We will send the revised figures on Thursday.', label: 'Approvals', starred: false, read: true, folder: 'sent', attachments: [], created_at: ago(20) },
   { id: 'ml8', from: 'ICpEP President', from_role: 'officer', to: 'Faculty Adviser', subject: 'Draft: Budget liquidation form', preview: 'Attaching the official receipts…', body: 'Attaching the official receipts…', label: 'Reports', starred: false, read: true, folder: 'drafts', attachments: [], created_at: ago(40) },
 ];
-export const MOCK_MAILS = MAILS;
+const more: Mail[] = [
+  ['Faculty Adviser', 'Approval needed: Tech Talk Series budget', 'Please review the attached proposal before Friday', 'Approvals', true], ['Department Chair', 'Officer assignment for General Assembly', 'Attaching the proposed committee list', 'Org Activities', false],
+  ['Faculty Adviser', 'Reminder: submit semester accomplishment report', 'The report is due at the end of the month', 'Reports', true], ['Program Head', 'Request: update the member masterlist', 'Several new members registered this week', 'Approvals', false],
+  ['Faculty Adviser', 'Announcement draft for Foundation Week', 'Here is the draft post for review.', 'Announcements', false], ['Dept. Secretary', 'Re: Venue reservation for the workshop', 'Confirmed. The venue is reserved from', 'Org Activities', false],
+  ['Faculty Adviser', 'Budget liquidation form', 'Please attach the official receipts and submit them to…', 'Reports', true], ['Program Head', 'Meeting minutes – officers’ meeting', 'Minutes are attached for your reference.', 'Reports', true],
+].map(([from, subject, preview, label, att], i) => ({ id: 'mx' + i, from: from as string, from_role: 'faculty', to: 'ICpEP President', subject: subject as string, preview: preview as string, body: preview as string, label: label as string, starred: i % 3 === 1, read: true, folder: 'inbox', attachments: att ? [{ name: 'Attachment.pdf', size: 'PDF · 120 KB' }] : [], created_at: ago(100 + i * 24) }));
+export const MOCK_MAILS = [...MAILS, ...more];
 
 export const MOCK_APPLICATIONS: Application[] = [
-  { id: 'a1', user_id: 'u-s1', name: 'Student name 1', student_number: '00-0000-011', program: 'BS Computer Engineering', year_level: '3rd year', status: 'pending', in_masterlist: true, created_at: ago(5) },
-  { id: 'a2', user_id: 'u-s2', name: 'Student name 2', student_number: '00-0000-012', program: 'BS Computer Engineering', year_level: '2nd year', status: 'pending', in_masterlist: true, created_at: ago(20) },
-  { id: 'a3', user_id: 'u-s3', name: 'Student name 3', student_number: '00-0000-013', program: 'BS Computer Engineering', year_level: '4th year', status: 'pending', in_masterlist: false, created_at: ago(30) },
-  { id: 'a4', user_id: 'u-s4', name: 'Student name 4', student_number: '00-0000-014', program: 'BS Computer Engineering', year_level: '1st year', status: 'pending', in_masterlist: true, created_at: ago(40) },
-  { id: 'a5', user_id: 'u-s5', name: 'Student name 5', student_number: '00-0000-015', program: 'BS Computer Engineering', year_level: '3rd year', status: 'approved', in_masterlist: true, created_at: ago(100) },
-  { id: 'a6', user_id: 'u-s6', name: 'Student name 6', student_number: '00-0000-016', program: 'BS Computer Engineering', year_level: '2nd year', status: 'rejected', in_masterlist: false, created_at: ago(120) },
+  { id: 'a1', user_id: 'u-s1', name: 'Student name 1', student_number: '00-0000-011', program: 'BSCpE', year_level: '3rd year', status: 'pending', in_masterlist: true, created_at: '2026-03-10T09:00:00Z' },
+  { id: 'a2', user_id: 'u-s2', name: 'Student name 2', student_number: '00-0000-012', program: 'BSCpE', year_level: '2nd year', status: 'pending', in_masterlist: true, created_at: '2026-03-09T09:00:00Z' },
+  { id: 'a3', user_id: 'u-s3', name: 'Student name 3', student_number: '00-0000-013', program: 'BSCpE', year_level: '4th year', status: 'pending', in_masterlist: false, created_at: '2026-03-09T08:00:00Z' },
+  { id: 'a4', user_id: 'u-s4', name: 'Student name 4', student_number: '00-0000-014', program: 'BSCpE', year_level: '1st year', status: 'approved', in_masterlist: true, created_at: '2026-03-05T09:00:00Z' },
+  { id: 'a5', user_id: 'u-s5', name: 'Student name 5', student_number: '00-0000-015', program: 'BSCpE', year_level: '3rd year', status: 'rejected', in_masterlist: false, created_at: '2026-03-02T09:00:00Z' },
 ];
+export const MOCK_RECORDS = [...Array.from({ length: 10 }, (_, i) => ({ student_number: `00-0000-${String(i + 1).padStart(3, '0')}`, full_name: `Member name ${i + 1}`, program: 'BSCpE', year_level: String([3, 2, 4, 1][i % 4]) })), ...['3rd year', '2nd year', '4th year', '1st year'].map((y, i) => ({ student_number: `00-0000-${11 + i}`.replace(/-(\d)$/, '-0$1').replace('00-0000-1', '00-0000-01'), full_name: `Student name ${i + 1}`, program: 'BSCpE', year_level: y }))];
 
 export const MOCK_REGISTRATIONS: Registration[] = [
   { id: 'r1', content_id: 'p1', title: 'Tech talk series: Intro to Embedded Systems', event_date: '2026-03-12', start_time: '2:00 PM', venue: 'CIT-U Auditorium', status: 'registered' },
@@ -94,31 +101,44 @@ export const MOCK_REGISTRATIONS: Registration[] = [
   { id: 'r4', content_id: 'p0', title: 'Foundation Week kickoff', event_date: '2026-02-10', start_time: '9:00 AM', venue: 'CIT-U Quadrangle', status: 'cancelled' },
 ];
 
-export const MOCK_EVENT_REGS: Registration[] = Array.from({ length: 8 }, (_, i) => ({
-  id: 'er' + i, content_id: 'p1', title: 'Tech talk series', status: i < 3 ? 'attended' : 'registered',
-  user: `Student name ${i + 1}`, user_role: i % 3 === 0 ? 'Non-Member' : 'Member', student_number: `00-0000-0${11 + i}`,
-}));
-
-export const MOCK_UPLOADS: Upload[] = [
-  { id: 'up1', kind: 'member', file_name: 'icpep-members-2025-2026.csv', record_count: 250, uploaded_by: 'Officer Name', created_at: '2026-02-12T10:00:00Z' },
-  { id: 'up2', kind: 'member', file_name: 'icpep-members-2024-2025.xlsx', record_count: 231, uploaded_by: 'Officer Name', created_at: '2025-08-20T10:00:00Z' },
-  { id: 'up3', kind: 'student', file_name: 'cpe-students-2025-2026.csv', record_count: 612, uploaded_by: 'Faculty Name', created_at: '2026-01-15T10:00:00Z' },
+export const MOCK_EVENT_REGS: Registration[] = [
+  { id: 'er1', content_id: 'p1', title: 'Tech talk series', status: 'attended', user: 'Member name 1', user_role: 'Member', student_number: '00-0000-001', registered_at: '2026-03-02T09:00:00Z' },
+  { id: 'er2', content_id: 'p1', title: 'Tech talk series', status: 'attended', user: 'Student name 2', user_role: 'Non-Member', student_number: '00-0000-021', registered_at: '2026-03-03T09:00:00Z' },
+  { id: 'er3', content_id: 'p1', title: 'Tech talk series', status: 'registered', user: 'Member name 3', user_role: 'Member', student_number: '00-0000-003', registered_at: '2026-03-03T10:00:00Z' },
+  { id: 'er4', content_id: 'p1', title: 'Tech talk series', status: 'registered', user: 'Member name 4', user_role: 'Member', student_number: '00-0000-004', registered_at: '2026-03-05T09:00:00Z' },
 ];
 
-export const MOCK_ACTIVITIES: Activity[] = Array.from({ length: 8 }, (_, i) => ({
-  id: 'ac' + i, member: `Student name ${i + 1}`, activity: ['Tech talk series', 'Workshop: PCB design basics', 'Member orientation', 'General assembly'][i % 4],
-  date: `2026-03-${String(12 - i).padStart(2, '0')}`, participation: ['Attended', 'Speaker', 'Volunteer', 'Attended'][i % 4],
-}));
+export const MOCK_UPLOADS: Upload[] = [
+  { id: 'up1', kind: 'member', file_name: 'members_2026.xlsx', record_count: 132, uploaded_by: 'Officer name', created_at: '2026-03-10T10:00:00Z' },
+  { id: 'up2', kind: 'member', file_name: 'members_2025.xlsx', record_count: 118, uploaded_by: 'Officer name', created_at: '2025-06-10T10:00:00Z' },
+  { id: 'up4', kind: 'member', file_name: 'members_2024.xlsx', record_count: 96, uploaded_by: 'Officer name', created_at: '2024-06-10T10:00:00Z' },
+  { id: 'up3', kind: 'student', file_name: 'cpe_students_2026.xlsx', record_count: 428, uploaded_by: 'Faculty name', created_at: '2026-03-10T10:00:00Z' },
+  { id: 'up5', kind: 'student', file_name: 'cpe_students_2025.xlsx', record_count: 401, uploaded_by: 'Faculty name', created_at: '2025-06-10T10:00:00Z' },
+];
 
+export const MOCK_ACTIVITIES: Activity[] = [
+  { id: 'ac1', member: 'Member name 1', activity: 'Tech talk series', date: '2026-04-02', participation: 'Attended' },
+  { id: 'ac2', member: 'Member name 2', activity: 'Tech talk series', date: '2026-04-02', participation: 'Registered' },
+  { id: 'ac3', member: 'Member name 3', activity: 'General assembly', date: '2026-03-20', participation: 'Absent' },
+  { id: 'ac4', member: 'Member name 4', activity: 'Workshop facilitator', date: '2026-02-10', participation: 'Volunteer' },
+];
+
+const mkU = (id: string, first: string, last: string, email: string, sn: string | null, role: Role, active: boolean, created: string, year: string | null): Profile & { status: string } => ({
+  id, first_name: first, last_name: last, full_name: `${first} ${last}`, email, student_number: sn, program: 'BS Computer Engineering', year_level: year, role, active, status: active ? 'Active' : 'Deactivated', created_at: created, contact: '+63 9XX XXX XXXX',
+} as Profile & { status: string });
 export const MOCK_USERS: (Profile & { status: string })[] = [
   { ...DEMO_PROFILES.admin, status: 'Active' },
-  { ...DEMO_PROFILES.faculty, status: 'Active' },
-  { ...DEMO_PROFILES.officer, status: 'Active' },
-  ...Array.from({ length: 9 }, (_, i) => ({
-    id: 'u-s' + (i + 1), first_name: 'Student', last_name: `Name ${i + 1}`, full_name: `Student Name ${i + 1}`,
-    email: `s${i + 1}@cit.edu`, student_number: `00-0000-0${11 + i}`, program: 'BS Computer Engineering', year_level: ['3rd year', '2nd year', '4th year', '1st year'][i % 4],
-    role: (i % 3 === 0 ? 'non_member' : 'member') as Role, active: i !== 7, status: i === 7 ? 'Deactivated' : 'Active', created_at: `2025-0${(i % 8) + 1}-1${i % 9}`,
-  })),
+  mkU('u-s1', 'Student', 'Name 1', 's1@cit.edu', '00-0000-011', 'member', true, '2025-06-10', '3rd year'),
+  mkU('u-s2', 'Student', 'Name 2', 's2@cit.edu', '00-0000-012', 'non_member', true, '2025-08-12', '2nd year'),
+  { ...DEMO_PROFILES.officer, full_name: 'Officer name 1', first_name: 'Officer', last_name: 'name 1', email: 'o1@cit.edu', created_at: '2024-06-10', year_level: '4th year', status: 'Active' },
+  { ...DEMO_PROFILES.faculty, full_name: 'Faculty name', first_name: 'Faculty', last_name: 'name', email: 'f1@cit.edu', created_at: '2024-01-15', status: 'Active' },
+  mkU('u-s9', 'Student', 'Name 9', 's9@cit.edu', '00-0000-019', 'non_member', false, '2025-03-09', '1st year'),
+  mkU('u-s3', 'Student', 'Name 3', 's3@cit.edu', '00-0000-013', 'member', true, '2025-02-11', '4th year'),
+  mkU('u-s4', 'Student', 'Name 4', 's4@cit.edu', '00-0000-014', 'member', true, '2025-05-03', '1st year'),
+  mkU('u-s5', 'Student', 'Name 5', 's5@cit.edu', '00-0000-015', 'non_member', true, '2025-07-21', '3rd year'),
+  mkU('u-s6', 'Student', 'Name 6', 's6@cit.edu', '00-0000-016', 'member', true, '2025-09-05', '2nd year'),
+  mkU('u-s7', 'Student', 'Name 7', 's7@cit.edu', '00-0000-017', 'non_member', true, '2025-10-02', '4th year'),
+  mkU('u-s8', 'Student', 'Name 8', 's8@cit.edu', '00-0000-018', 'member', true, '2025-11-14', '3rd year'),
 ];
 
 export const MOCK_AUDIT: AuditEntry[] = [
@@ -133,33 +153,36 @@ export const MOCK_AUDIT: AuditEntry[] = [
 ];
 
 export const FEATURES = [
-  'View public pages', 'Register for events', 'Like & comment on posts', 'Member-only content', 'Create & publish content',
-  'Approve memberships', 'Upload masterlists', 'Assign officers', 'Officer–Faculty mail', 'View analytics',
-  'Manage users & roles', 'System settings', 'Audit log',
+  'View public pages', 'Register for events', 'View Home feed posts & comment', 'View other users’ profiles', 'Member-only content', 'Apply for membership',
+  'Create / publish content', 'Upload member masterlist · approve members', 'Manage member activities', 'Upload student masterlist · assign officers',
+  'View organization activities', 'Officer–Faculty mail', 'View analytics', 'Manage users, roles, profiles, settings',
 ];
+const ALLR: Role[] = ['non_member', 'member', 'officer', 'faculty', 'admin'];
 export const DEFAULT_PERMS: Record<string, Role[]> = {
-  'View public pages': ['non_member', 'member', 'officer', 'faculty', 'admin'],
-  'Register for events': ['non_member', 'member', 'officer', 'faculty', 'admin'],
-  'Like & comment on posts': ['non_member', 'member', 'officer', 'faculty', 'admin'],
-  'Member-only content': ['member', 'officer', 'faculty', 'admin'],
-  'Create & publish content': ['officer', 'faculty', 'admin'],
-  'Approve memberships': ['officer', 'faculty', 'admin'],
-  'Upload masterlists': ['officer', 'faculty', 'admin'],
-  'Assign officers': ['faculty', 'admin'],
+  'View public pages': ALLR,
+  'Register for events': ['non_member', 'member', 'officer', 'faculty'],
+  'View Home feed posts & comment': ['non_member', 'member', 'officer', 'faculty'],
+  'View other users’ profiles': ['non_member', 'member', 'officer', 'faculty'],
+  'Member-only content': ['member', 'officer', 'faculty'],
+  'Apply for membership': ['non_member'],
+  'Create / publish content': ['officer', 'faculty'],
+  'Upload member masterlist · approve members': ['officer'],
+  'Manage member activities': ['officer'],
+  'Upload student masterlist · assign officers': ['faculty'],
+  'View organization activities': ['faculty'],
   'Officer–Faculty mail': ['officer', 'faculty'],
   'View analytics': ['officer', 'faculty', 'admin'],
-  'Manage users & roles': ['admin'],
-  'System settings': ['admin'],
-  'Audit log': ['admin'],
+  'Manage users, roles, profiles, settings': ['admin'],
 };
 
 export const MOCK_SETTINGS = {
   organization: { name: 'ICpEP.SE CIT-U', email: 'organization@email.placeholder', phone: '+63 9XX XXX XXXX', office: 'CIT-U, N. Bacalso Ave., Cebu City', hours: 'Mon – Fri, 9:00 AM – 5:00 PM', facebook: 'facebook.com/placeholder', instagram: '@placeholder', school_year: '2025–2026' },
-  landing: { headline: 'Official portal of the CIT-U Computer Engineering student organization', subtitle: 'Events, news, announcements and membership services in one place. Browse public updates without an account, or register to join.', show_stats: true, announcement: 'Announcement headline placeholder – system updates and important notices appear here' },
-  access: { open_registration: true, require_email_verification: true, member_only_events: true },
+  landing: { headline: 'Official portal of the CIT-U Computer Engineering organization', subtitle: 'Events, news, announcements and membership services in one place. Browse public updates without an account, or register to join.', show_stats: true, announcement: 'Announcement headline placeholder – system updates and important notices appear here' },
+  access: { open_registration: true, require_email_verification: true, member_only_events: true, allow_mail: true, maintenance: false, default_role: 'non_member', session_timeout: '60' },
   notifications: { likes: true, events: true, messages: true, membership: true },
   email: { sender_name: 'ICpEP.SE CIT-U', reply_to: 'icpep.se@cit.edu' },
 };
+export const MOCK_STUDENT_RECORDS = [1, 2, 3, 4].map((n) => ({ student_number: `00-0000-10${n}`, full_name: `Student name ${n}`, program: 'BSCpE', year_level: String(n) }));
 export type Settings = typeof MOCK_SETTINGS;
 
 export const MOCK_OFFICER_ASSIGNMENTS = MOCK_OFFICERS.filter((o) => o.role === 'officer').map((o) => ({ id: o.id, name: o.full_name, position: o.officer_position, school_year: '2025–2026' }));

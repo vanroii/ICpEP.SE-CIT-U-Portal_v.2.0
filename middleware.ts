@@ -10,12 +10,6 @@ export async function middleware(request: NextRequest) {
     url.searchParams.set('next', path);
     return NextResponse.redirect(url);
   }
-  if ((path === '/login' || path === '/register') && signedIn) {
-    const url = request.nextUrl.clone();
-    url.pathname = '/app/home';
-    url.search = '';
-    return NextResponse.redirect(url);
-  }
   return response;
 }
 

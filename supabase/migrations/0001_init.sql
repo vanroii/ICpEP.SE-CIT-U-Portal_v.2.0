@@ -158,9 +158,13 @@ create table if not exists public.member_activities (
   activity text not null,
   activity_date date not null default current_date,
   participation text not null default 'Participant',
+  notes text,
   recorded_by uuid references public.profiles(id) on delete set null,
   created_at timestamptz not null default now()
 );
+alter table public.member_activities add column if not exists notes text;
+alter table public.profiles add column if not exists must_reset_password boolean not null default false;
+alter table public.content_comments add column if not exists flagged boolean not null default false;
 
 -- ───────────────────────── Messages / Mail / Notifications ─────────────────────────
 create table if not exists public.messages (
@@ -443,28 +447,33 @@ create policy "avatar own upload" on storage.objects for insert to authenticated
   with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "avatar own update" on storage.objects for update to authenticated
   using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+create policy "avatar admin write" on storage.objects for all to authenticated
+  using (bucket_id = 'avatars' and public.is_admin()) with check (bucket_id = 'avatars' and public.is_admin());
 
 -- ───────────────────────── Default data ─────────────────────────
 insert into public.role_permissions(feature, role, allowed)
-select f, r::user_role, a from (values
-  ('View public pages','non_member',true),('View public pages','member',true),('View public pages','officer',true),('View public pages','faculty',true),('View public pages','admin',true),
-  ('Register for events','non_member',true),('Register for events','member',true),('Register for events','officer',true),('Register for events','faculty',true),('Register for events','admin',true),
-  ('Like & comment on posts','non_member',true),('Like & comment on posts','member',true),('Like & comment on posts','officer',true),('Like & comment on posts','faculty',true),('Like & comment on posts','admin',true),
-  ('Member-only content','member',true),('Member-only content','officer',true),('Member-only content','faculty',true),('Member-only content','admin',true),
-  ('Create & publish content','officer',true),('Create & publish content','faculty',true),('Create & publish content','admin',true),
-  ('Approve memberships','officer',true),('Approve memberships','faculty',true),('Approve memberships','admin',true),
-  ('Upload masterlists','officer',true),('Upload masterlists','faculty',true),('Upload masterlists','admin',true),
-  ('Assign officers','faculty',true),('Assign officers','admin',true),
-  ('Officer–Faculty mail','officer',true),('Officer–Faculty mail','faculty',true),
-  ('View analytics','officer',true),('View analytics','faculty',true),('View analytics','admin',true),
-  ('Manage users & roles','admin',true),('System settings','admin',true),('Audit log','admin',true)
-) as t(f,r,a)
+select f, r::user_role, true from (values
+  ('View public pages','non_member'),('View public pages','member'),('View public pages','officer'),('View public pages','faculty'),('View public pages','admin'),
+  ('Register for events','non_member'),('Register for events','member'),('Register for events','officer'),('Register for events','faculty'),
+  ('View Home feed posts & comment','non_member'),('View Home feed posts & comment','member'),('View Home feed posts & comment','officer'),('View Home feed posts & comment','faculty'),
+  ('View other users’ profiles','non_member'),('View other users’ profiles','member'),('View other users’ profiles','officer'),('View other users’ profiles','faculty'),
+  ('Member-only content','member'),('Member-only content','officer'),('Member-only content','faculty'),
+  ('Apply for membership','non_member'),
+  ('Create / publish content','officer'),('Create / publish content','faculty'),
+  ('Upload member masterlist · approve members','officer'),
+  ('Manage member activities','officer'),
+  ('Upload student masterlist · assign officers','faculty'),
+  ('View organization activities','faculty'),
+  ('Officer–Faculty mail','officer'),('Officer–Faculty mail','faculty'),
+  ('View analytics','officer'),('View analytics','faculty'),('View analytics','admin'),
+  ('Manage users, roles, profiles, settings','admin')
+) as t(f,r)
 on conflict do nothing;
 
 insert into public.site_settings(key, value) values
   ('organization', '{"name":"ICpEP.SE CIT-U","email":"icpep.se@cit.edu","phone":"+63 9XX XXX XXXX","office":"CIT-U, N. Bacalso Ave., Cebu City","hours":"Mon – Fri, 9:00 AM – 5:00 PM","school_year":"2025–2026"}'),
-  ('landing', '{"headline":"Official portal of the CIT-U Computer Engineering student organization","subtitle":"Events, news, announcements and membership services in one place. Browse public updates without an account, or register to join.","show_stats":true,"announcement":"Announcement headline – system updates and important notices appear here"}'),
-  ('access', '{"open_registration":true,"require_email_verification":true,"member_only_events":true}'),
+  ('landing', '{"headline":"Official portal of the CIT-U Computer Engineering organization","subtitle":"Events, news, announcements and membership services in one place. Browse public updates without an account, or register to join.","show_stats":true,"announcement":"Announcement headline – system updates and important notices appear here"}'),
+  ('access', '{"open_registration":true,"require_email_verification":true,"member_only_events":true,"allow_mail":true,"maintenance":false,"default_role":"non_member","session_timeout":"60"}'),
   ('notifications', '{"likes":true,"events":true,"messages":true,"membership":true}'),
   ('email', '{"sender_name":"ICpEP.SE CIT-U","reply_to":"icpep.se@cit.edu"}')
 on conflict (key) do nothing;

@@ -53,12 +53,13 @@ export function NewsRow({ p, href }: { p: Post; href: string }) {
 export function Pagination({ page, pages, base, params = {} }: { page: number; pages: number; base: string; params?: Record<string, string | undefined> }) {
   if (pages <= 1) return null;
   const href = (n: number) => { const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v) as [string, string][]); q.set('page', String(n)); return `${base}?${q}`; };
-  const b = 'inline-flex h-8 min-w-8 items-center justify-center rounded-lg border border-line bg-surface px-2.5 text-xs text-ink hover:bg-surface2';
+  const b = 'inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2.5 text-xs';
+  const off = 'border-line bg-surface text-ink hover:bg-surface2', on = 'border-transparent bg-brand text-white';
   return (
     <div className="mt-6 flex items-center gap-2">
-      {page > 1 ? <Link href={href(page - 1)} className={b}>‹ Prev</Link> : <span className={cn(b, 'opacity-50')}>‹ Prev</span>}
-      {Array.from({ length: pages }, (_, i) => i + 1).map((n) => <Link key={n} href={href(n)} className={cn(b, n === page && 'border-transparent bg-brand text-white hover:bg-brand')}>{n}</Link>)}
-      {page < pages ? <Link href={href(page + 1)} className={b}>Next ›</Link> : <span className={cn(b, 'opacity-50')}>Next ›</span>}
+      {page > 1 ? <Link href={href(page - 1)} className={cn(b, off)}>‹ Prev</Link> : <span className={cn(b, off, 'opacity-50')}>‹ Prev</span>}
+      {Array.from({ length: pages }, (_, i) => i + 1).map((n) => <Link key={n} href={href(n)} className={cn(b, n === page ? on : off)}>{n}</Link>)}
+      {page < pages ? <Link href={href(page + 1)} className={cn(b, off)}>Next ›</Link> : <span className={cn(b, off, 'opacity-50')}>Next ›</span>}
     </div>
   );
 }

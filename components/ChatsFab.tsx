@@ -1,13 +1,16 @@
 'use client';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { MessageCircle } from 'lucide-react';
 import { timeAgo } from '@/lib/utils';
 import type { Message } from '@/lib/types';
 
 export function ChatsFab({ messages, me }: { messages: Message[]; me: string }) {
+  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
+  if (pathname?.startsWith('/app/messages')) return null;
   const unread = messages.filter((m) => !m.read && m.to_id === me).length;
   // latest message per conversation partner
   const seen = new Set<string>();
@@ -26,7 +29,7 @@ export function ChatsFab({ messages, me }: { messages: Message[]; me: string }) 
               const other = m.from_id === me ? m.to : m.from; const oid = m.from_id === me ? m.to_id : m.from_id; const unreadRow = !m.read && m.to_id === me;
               return (
                 <li key={m.id} className={unreadRow ? 'bg-tint/60' : ''}>
-                  <Link href={`/app/messages?new=1&to=${oid}`} onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-3 hover:bg-surface2">
+                  <Link href={`/app/messages?with=${oid}`} onClick={() => setOpen(false)} className="flex items-center gap-3 px-4 py-3 hover:bg-surface2">
                     <span className="h-10 w-10 shrink-0 rounded-full bg-gradient-to-br from-navy to-brand" />
                     <span className="min-w-0 flex-1 leading-snug"><span className={`block truncate text-[13px] text-ink ${unreadRow ? 'font-bold' : 'font-medium'}`}>{other}</span><span className="block truncate text-xs text-muted">{m.body}</span></span>
                     <span className="flex shrink-0 items-center gap-2 text-[11px] text-muted">{timeAgo(m.created_at)}<span className={`h-1.5 w-1.5 rounded-full ${unreadRow ? 'bg-brand' : 'bg-transparent'}`} /></span>

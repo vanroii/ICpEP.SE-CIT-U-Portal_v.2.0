@@ -7,8 +7,61 @@ import { H, InfoBox } from '@/components/AuthBits';
 import { PasswordInput } from '@/components/PasswordInput';
 import { cn } from '@/lib/utils';
 
+function formatContactNumber(raw: string): string {
+  const trimmed = raw.trimStart();
+  const hasPlus = trimmed.startsWith('+');
+  const digits = trimmed.replace(/\D/g, '');
+  if (!digits) return hasPlus ? '+' : '';
+
+  if (hasPlus) {
+    if (digits === '6') return '+6';
+    if (digits.startsWith('63')) {
+      const rest = digits.slice(2, 12);
+      const parts = ['+63'];
+      if (rest.length > 0) parts.push(rest.slice(0, 3));
+      if (rest.length > 3) parts.push(rest.slice(3, 6));
+      if (rest.length > 6) parts.push(rest.slice(6, 10));
+      return parts.join(' ');
+    }
+    return `+${digits.slice(0, 12)}`;
+  }
+
+  if (digits.startsWith('63') && digits.length >= 3) {
+    const rest = digits.slice(2, 12);
+    const parts = ['+63', rest.slice(0, 3)];
+    if (rest.length > 3) parts.push(rest.slice(3, 6));
+    if (rest.length > 6) parts.push(rest.slice(6, 10));
+    return parts.join(' ');
+  }
+
+  if (digits.startsWith('0')) {
+    const d = digits.slice(0, 11);
+    const parts = [d.slice(0, 4)];
+    if (d.length > 4) parts.push(d.slice(4, 7));
+    if (d.length > 7) parts.push(d.slice(7, 11));
+    return parts.join(' ');
+  }
+
+  const d = digits.slice(0, 10);
+  const parts = [d.slice(0, 3)];
+  if (d.length > 3) parts.push(d.slice(3, 6));
+  if (d.length > 6) parts.push(d.slice(6, 10));
+  return parts.join(' ');
+}
+
+function formatStudentNumber(raw: string): string {
+  const digits = raw.replace(/\D/g, '').slice(0, 9);
+  if (digits.length <= 2) return digits;
+  if (digits.length <= 6) return `${digits.slice(0, 2)}-${digits.slice(2)}`;
+  return `${digits.slice(0, 2)}-${digits.slice(2, 6)}-${digits.slice(6)}`;
+}
+
 export function RegisterForm({ error }: { error?: string }) {
   const [accountType, setAccountType] = useState<'student' | 'faculty'>('student');
+  const [contact, setContact] = useState('');
+  const [studentNumber, setStudentNumber] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [canSubmit, setCanSubmit] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -78,7 +131,13 @@ export function RegisterForm({ error }: { error?: string }) {
           <input name="email" type="email" required placeholder="name@cit.edu" className="input" />
         </Field>
         <Field label="Contact number">
-          <input name="contact" placeholder="+63 9XX XXX XXXX" className="input" />
+          <input
+            name="contact"
+            value={contact}
+            onChange={(e) => setContact(formatContactNumber(e.target.value))}
+            placeholder="+63 9XX XXX XXXX"
+            className="input"
+          />
         </Field>
       </div>
 
@@ -88,7 +147,14 @@ export function RegisterForm({ error }: { error?: string }) {
           <div className="space-y-3.5">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Student number">
-                <input name="student_number" required placeholder="12-3456-789" className="input" />
+                <input
+                  name="student_number"
+                  required
+                  value={studentNumber}
+                  onChange={(e) => setStudentNumber(formatStudentNumber(e.target.value))}
+                  placeholder="12-3456-789"
+                  className="input"
+                />
               </Field>
               <Field label="Year level">
                 <select name="year_level" required defaultValue="" className="input">
@@ -150,16 +216,30 @@ export function RegisterForm({ error }: { error?: string }) {
             name="password"
             required
             minLength={8}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
             placeholder="At least 8 characters"
           />
+          {password.length > 0 && password.length < 8 && (
+            <p className="mt-1.5 text-xs text-amber-500">
+              Password must be at least 8 characters ({password.length}/8).
+            </p>
+          )}
         </Field>
         <Field label="Confirm password">
           <PasswordInput
             name="confirm"
             required
             minLength={8}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
             placeholder="Repeat password"
           />
+          {confirmPassword.length > 0 && confirmPassword !== password && (
+            <p className="mt-1.5 text-xs text-amber-500">
+              Passwords do not match.
+            </p>
+          )}
         </Field>
         <label className="flex items-center gap-2.5 text-xs">
           <input type="checkbox" name="terms" required className="h-4 w-4 accent-brand" /> I
@@ -167,7 +247,6 @@ export function RegisterForm({ error }: { error?: string }) {
         </label>
         <button
           type="submit"
-          disabled={!canSubmit}
           className="btn-primary h-[46px] w-full text-[13px]"
         >
           Create Account

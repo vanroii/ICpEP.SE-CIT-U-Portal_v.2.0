@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { useRef, useState, useTransition } from 'react';
 import { Heart, MessageCircle } from 'lucide-react';
 import { Avatar } from './ui';
-import { commentInline, loadComments, toggleLike, toggleRegistration } from '@/lib/actions';
+import { commentInline, deleteContent, loadComments, toggleLike, toggleRegistration } from '@/lib/actions';
 import { fmtDate, timeAgo } from '@/lib/utils';
 import type { Comment, Post } from '@/lib/types';
 
@@ -35,7 +35,7 @@ export function FeedPost({ post, me, staff, open }: { post: Post; me: { id: stri
           {post.visibility === 'members' && <span className="badge-brand">Members only</span>}
           <span className="badge">{typeLabel[post.type]}</span>
           <button aria-label="More" onClick={() => setMenu((m) => !m)} className="px-1 text-muted hover:text-ink">···</button>
-          {menu && <div className="absolute right-0 top-7 z-10 w-36 overflow-hidden rounded-lg border border-line bg-surface text-[13px] shadow-pop"><Link href={href} className="block px-3 py-2 hover:bg-surface2">Open post</Link>{staff && <Link href={`/app/content/${post.id}/edit`} className="block px-3 py-2 hover:bg-surface2">Edit</Link>}<Link href={`/app/users/${post.author?.id}`} className="block px-3 py-2 hover:bg-surface2">View author</Link></div>}
+          {menu && <div className="absolute right-0 top-7 z-10 w-36 overflow-hidden rounded-lg border border-line bg-surface text-[13px] shadow-pop"><Link href={href} className="block px-3 py-2 hover:bg-surface2">Open post</Link>{staff && <Link href={`/app/content/${post.id}/edit`} className="block px-3 py-2 hover:bg-surface2">Edit</Link>}{staff && <form action={deleteContent}><input type="hidden" name="id" value={post.id} /><input type="hidden" name="back" value="/app/home" /><button className="block w-full px-3 py-2 text-left text-red-500 hover:bg-surface2">Delete</button></form>}<Link href={`/app/users/${post.author?.id}`} className="block px-3 py-2 hover:bg-surface2">View author</Link></div>}
         </div>
       </div>
       <div className="px-5 pb-3 pt-3">
@@ -44,7 +44,7 @@ export function FeedPost({ post, me, staff, open }: { post: Post; me: { id: stri
       </div>
       {hasImg && (
         <div className="mx-5 mb-3 select-none overflow-hidden" onDoubleClick={() => !liked && like()}>
-          {post.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={post.cover_url} alt="" className="max-h-[260px] w-full object-cover" /> : <div className="post-grad flex h-[170px] items-center justify-center text-[11px] text-white/75">Post image</div>}
+          {post.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={post.cover_url} alt="" className="h-auto max-h-[540px] w-full rounded-lg bg-surface2 object-contain" /> : <div className="post-grad flex h-[170px] items-center justify-center text-[11px] text-white/75">Post image</div>}
         </div>
       )}
       {post.type === 'event' && (

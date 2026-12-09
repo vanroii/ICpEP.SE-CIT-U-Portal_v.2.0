@@ -3,13 +3,13 @@ import { notificationsFor } from '@/lib/data';
 import { markAllNotificationsRead, markNotificationRead } from '@/lib/actions';
 import { Empty, PageHeader, UnderlineTabs } from '@/components/ui';
 import { Pagination } from '@/components/PublicBits';
-import { cn, fmtDate, timeAgo } from '@/lib/utils';
+import { cn, fmtDate, stackNotifications, timeAgo } from '@/lib/utils';
 export const metadata = { title: 'Notifications' };
 const LABEL: Record<string, string> = { like: 'Like', event: 'Event', registration: 'Registration', announcement: 'Announcement', post: 'Post', message: 'Message', membership: 'Membership', general: 'Update' };
 const stamp = (d: string) => (Date.now() - +new Date(d) < 24 * 3600_000 ? timeAgo(d) : Date.now() - +new Date(d) < 48 * 3600_000 ? 'Yesterday' : fmtDate(d, { month: 'short', day: '2-digit' }));
 export default async function Notifications({ searchParams }: { searchParams: { tab?: string; page?: string } }) {
   const me = await requireProfile();
-  const all = await notificationsFor(me);
+  const all = stackNotifications(await notificationsFor(me));
   const tab = searchParams.tab || 'all';
   const rows = all.filter((n) => tab === 'all' || (tab === 'unread' && !n.read) || (tab === 'events' && ['event', 'registration', 'announcement', 'post'].includes(n.kind)) || (tab === 'messages' && n.kind === 'message') || (tab === 'membership' && n.kind === 'membership'));
   const per = 7, pages = Math.max(1, Math.ceil(rows.length / per)), page = Math.min(pages, Math.max(1, +(searchParams.page || 1)));

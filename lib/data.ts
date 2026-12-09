@@ -180,7 +180,7 @@ export async function messagesFor(profile: Profile): Promise<Message[]> {
 export async function searchUsers(q: string, exclude?: string): Promise<{ id: string; name: string; sub: string }[]> {
   if (!q) return [];
   return safe(async () => {
-    const { data } = await sb().from('profiles').select('id,full_name,student_number,email').or(`full_name.ilike.%${q}%,student_number.ilike.%${q}%`).neq('id', exclude || '').limit(6);
+    const { data } = await sb().from('profiles').select('id,full_name,student_number,email').or(`full_name.ilike.%${q}%,student_number.ilike.%${q}%,email.ilike.%${q}%`).neq('id', exclude || '').limit(6);
     return (data || []).map((u: any) => ({ id: u.id, name: u.full_name, sub: u.student_number || u.email }));
   }, []);
 }

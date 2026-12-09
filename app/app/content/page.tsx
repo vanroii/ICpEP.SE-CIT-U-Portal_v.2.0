@@ -5,7 +5,7 @@ import { listContentStaff } from '@/lib/data';
 import { PageHeader, UnderlineTabs } from '@/components/ui';
 import { Pagination } from '@/components/PublicBits';
 import { AutoSelect } from '@/components/AutoSelect';
-import { setContentStatus } from '@/lib/actions';
+import { deleteContent, setContentStatus } from '@/lib/actions';
 import { cn, fmtDate } from '@/lib/utils';
 export const metadata = { title: 'Content Management' };
 const th = 'px-4 py-2.5 text-left text-xs font-semibold text-ink';
@@ -37,6 +37,11 @@ export default async function Content({ searchParams }: { searchParams: { type?:
                 {p.status === 'archived' ? act(p.id, 'draft', 'Restore') : <>
                   <Link href={`/app/content/${p.id}/edit`} className="btn-secondary btn-sm">Edit</Link>
                   {p.status === 'draft' ? act(p.id, 'published', 'Publish', true) : act(p.id, 'archived', 'Archive')}</>}
+                <form action={deleteContent}>
+                  <input type="hidden" name="id" value={p.id} />
+                  <input type="hidden" name="back" value="/app/content" />
+                  <button className="btn-secondary btn-sm border-red-500/30 text-red-500 hover:bg-red-500/10">Delete</button>
+                </form>
               </div></td></tr>))}
             {!rows.length && <tr><td colSpan={6} className="px-4 py-10 text-center text-xs text-muted">Nothing to show yet.</td></tr>}</tbody></table>
       </div>

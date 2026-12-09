@@ -64,7 +64,14 @@ export default async function Page({ searchParams }: { searchParams: SP }) {
                 <label className="mt-4 block text-xs text-muted">Remarks (required when rejecting)</label>
                 <textarea name="remarks" rows={3} defaultValue={sel.note || ''} placeholder="Optional note to the student" className="input mt-1 w-full" />
                 {sel.status === 'pending' ? (<>
-                  <button name="decision" value="approved" className="btn-primary mt-4 w-full justify-center py-3">Approve &amp; Assign Member Role</button>
+                  <button
+                    name="decision"
+                    value="approved"
+                    disabled={!sel.in_masterlist && !rec}
+                    className="btn-primary mt-4 w-full justify-center py-3 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    Approve &amp; Assign Member Role
+                  </button>
                   <button name="decision" value="rejected" className="btn-secondary mt-3 w-full justify-center py-3">Reject Application</button>
                 </>) : <p className="mt-4 text-center text-xs capitalize text-muted">This application was {sel.status}.</p>}
                 <p className="mt-4 text-xs leading-relaxed text-muted">The student is notified and their status updates after your decision.</p>

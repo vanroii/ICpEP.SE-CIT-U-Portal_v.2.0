@@ -78,6 +78,14 @@ export async function registerAction(f: FormData) {
     }
   }
   if (data?.session) redirect('/app/home');
+  if (data?.user?.id) {
+    const admin = adminClient();
+    if (admin) {
+      await admin.auth.admin.updateUserById(data.user.id, { email_confirm: true });
+    }
+    const { data: signInData } = await sb().auth.signInWithPassword({ email, password });
+    if (signInData?.session) redirect('/app/home');
+  }
   redirect('/login?ok=' + encodeURIComponent('Account created! Please log in.'));
 }
 
@@ -152,6 +160,8 @@ export async function markAttendance(f: FormData) {
 export async function applyMembership(f: FormData) {
   const p = await getProfile(); if (!p) return redirect('/login');
   const c = sb();
+  const { data: existing } = await c.from('membership_applications').select('id').eq('user_id', p.id).eq('status', 'pending').limit(1);
+  if (existing?.length) redirect('/app/membership/status?state=pending');
   const sn = s(f, 'student_number');
   const { data: m } = await c.from('masterlist_records').select('id').eq('kind', 'member').eq('student_number', sn).limit(1);
   const { error } = await c.from('membership_applications').insert({ user_id: p.id, student_number: sn, program: s(f, 'program'), year_level: s(f, 'year_level'), in_masterlist: !!m?.length, note: s(f, 'note') });
@@ -166,6 +176,10 @@ export async function cancelApplication(f: FormData) {
 export async function reviewApplication(f: FormData) {
   const id = s(f, 'id'), decision = s(f, 'decision') as 'approved' | 'rejected', userId = s(f, 'user_id'), back = s(f, 'back') || '/app/officer/applications';
   const p = await getProfile(); const c = sb();
+  if (decision === 'approved') {
+    const { data: appRow } = await c.from('membership_applications').select('in_masterlist').eq('id', id).single();
+    if (appRow && !appRow.in_masterlist) return fail(back, 'Cannot approve without a matching masterlist record.');
+  }
   await c.from('membership_applications').update({ status: decision, note: s(f, 'remarks') || null, reviewed_by: p?.id, reviewed_at: new Date().toISOString() }).eq('id', id);
   if (decision === 'approved') await c.from('profiles').update({ role: 'member' }).eq('id', userId).eq('role', 'non_member');
   await c.from('notifications').insert({ user_id: userId, kind: 'membership', title: decision === 'approved' ? 'Membership approved' : 'Membership not approved', body: decision === 'approved' ? 'Welcome to ICpEP.SE – member-only content is now unlocked.' : 'You may re-apply after checking your details.', link: '/app/membership/status' });
@@ -221,7 +235,8 @@ export async function markAllNotificationsRead() {
   revalidatePath('/app', 'layout');
 }
 export async function markNotificationRead(f: FormData) {
-  await sb().from('notifications').update({ read: true }).eq('id', s(f, 'id'));
+  const ids = s(f, 'id').split(',').map((x) => x.trim()).filter(Boolean);
+  if (ids.length) await sb().from('notifications').update({ read: true }).in('id', ids);
   const link = s(f, 'link');
   revalidatePath('/app', 'layout');
   if (link) redirect(link);

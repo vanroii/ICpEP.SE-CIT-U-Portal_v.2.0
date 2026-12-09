@@ -35,7 +35,7 @@ export function PostCard({ post, base = '/app', canLike = true }: { post: Post; 
       </Link>
       {hasImg && (
         <Link href={href} className="mx-5 mb-3 block overflow-hidden rounded-xl">
-          {post.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={post.cover_url} alt="" className="max-h-80 w-full object-cover" /> : <div className="post-grad flex h-48 items-center justify-center"><span className="text-xs font-medium tracking-wide text-white/70">IMAGE</span></div>}
+          {post.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={post.cover_url} alt="" className="h-auto max-h-[540px] w-full rounded-lg bg-surface2 object-contain" /> : <div className="post-grad flex h-48 items-center justify-center"><span className="text-xs font-medium tracking-wide text-white/70">IMAGE</span></div>}
         </Link>
       )}
       <div className="flex items-center gap-1 border-t border-line px-3 py-1.5">

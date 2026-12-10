@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { Calendar, Lock, MapPin, MessageCircle } from 'lucide-react';
 import { Avatar, Pill } from './ui';
 import { LikeButton } from './LikeButton';
+import { InlineRichText } from './RichText';
 import { fmtDate, timeAgo } from '@/lib/utils';
 import type { Post } from '@/lib/types';
 
@@ -25,7 +26,7 @@ export function PostCard({ post, base = '/app', canLike = true }: { post: Post; 
       </div>
       <Link href={href} className="block px-5 pb-3 pt-3">
         <h3 className="text-[15px] font-semibold leading-snug text-ink hover:text-brand-dark dark:hover:text-brand-light">{post.title}</h3>
-        <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-muted">{post.summary}</p>
+        <p className="mt-1.5 line-clamp-3 text-[13px] leading-relaxed text-muted"><InlineRichText text={post.summary} /></p>
         {post.type === 'event' && (
           <div className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted">
             <span className="inline-flex items-center gap-1.5"><Calendar size={13} />{fmtDate(post.event_date)} · {post.start_time}</span>

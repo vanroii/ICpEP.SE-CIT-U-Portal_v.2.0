@@ -4,7 +4,7 @@ import { requireProfile } from '@/lib/session';
 import { listApplications, listPosts, myApplication } from '@/lib/data';
 import { Feed } from '@/components/Feed';
 import { Avatar } from '@/components/ui';
-import { cn, fmtDate } from '@/lib/utils';
+import { cn, fmtDate, isPastEvent } from '@/lib/utils';
 
 export const metadata = { title: 'Home' };
 const chips = [['all', 'All'], ['event', 'Events'], ['news', 'News'], ['announcement', 'Announcements'], ['post', 'Posts']];
@@ -14,7 +14,7 @@ export default async function Home({ searchParams }: { searchParams: { type?: st
   const type = searchParams.type || 'all';
   const staff = me.role === 'officer' || me.role === 'faculty';
   const all = await listPosts(me, { type });
-  const events = (await listPosts(me, { events: true })).sort((a, b) => (a.event_date || '').localeCompare(b.event_date || ''));
+  const events = (await listPosts(me, { events: true })).filter((e) => !isPastEvent(e)).sort((a, b) => (a.event_date || '').localeCompare(b.event_date || ''));
   const memberEvents = events.filter((e) => e.visibility === 'members');
   const pendingN = me.role === 'faculty' ? (await listApplications('pending')).length : 0;
   const pending = me.role === 'officer' ? (await listApplications('pending')).slice(0, 2) : [];

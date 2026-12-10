@@ -8,7 +8,7 @@ export function AppEventCard({ e }: { e: Post }) {
   const full = e.capacity != null && e.registered >= e.capacity;
   return (
     <div className="card overflow-hidden">
-      {e.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.cover_url} alt="" className="h-[120px] w-full object-cover" /> : <ImgPh label="Event image" className="h-[120px]" />}
+      {e.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.cover_url} alt="" className="h-auto max-h-[360px] w-full bg-surface2 object-contain" /> : <ImgPh label="Event image" className="h-[120px]" />}
       <div className="space-y-2 p-3.5">
         <div className="flex flex-wrap gap-1.5"><span className="badge">{fmtDate(e.event_date, { month: 'short', day: '2-digit' })}</span>{e.visibility === 'members' && <span className="badge-brand">Members only</span>}</div>
         <Link href={`/app/events/${e.id}`} className="block text-[15px] font-semibold text-ink hover:text-brand-dark">{e.title}</Link>

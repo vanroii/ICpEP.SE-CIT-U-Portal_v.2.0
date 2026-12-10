@@ -3,6 +3,7 @@ import { Heart, MessageCircle } from 'lucide-react';
 import { Avatar } from './ui';
 import { ImgPh } from './PublicBits';
 import { LikeButton } from './LikeButton';
+import { RichText } from './RichText';
 import { addComment } from '@/lib/actions';
 import { fmtDate, timeAgo } from '@/lib/utils';
 import type { Comment, Post, Profile } from '@/lib/types';
@@ -14,7 +15,7 @@ export function PostView({ post, comments, me }: { post: Post; comments: Comment
       <article className="card self-start p-4">
         <div className="flex items-center gap-2 text-[11px] text-muted"><span className="badge-outline">{post.type[0].toUpperCase() + post.type.slice(1)}</span>{fmtDate(post.published_at || post.created_at, { month: 'short', day: '2-digit' })} · Posted by {post.author?.name}</div>
         <div className="mt-3">{post.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={post.cover_url} alt="" className="h-auto max-h-[480px] w-full rounded-lg bg-surface2 object-contain" /> : <ImgPh dark label="Cover image" className="h-[200px] w-full" />}</div>
-        <div className="mt-4 space-y-3 text-xs leading-relaxed text-muted">{post.body.split('\n\n').map((t, i) => <p key={i}>{t}</p>)}</div>
+        <RichText text={post.body} className="mt-4 text-xs leading-relaxed text-muted" />
         <div className="mt-6 flex items-center gap-2 pb-4 text-[11px]"><LikeButton id={post.id} liked={post.liked} count={post.likes} disabled={!me} /><span className="text-muted">Liked by {post.author?.name || 'Officer'} and {Math.max(0, post.likes - 1)} others</span><span className="ml-2 flex items-center gap-1 text-muted"><MessageCircle size={12} />{post.comments} comments</span></div>
       </article>
       <aside id="comments" className="card self-start p-4">

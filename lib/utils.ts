@@ -35,6 +35,40 @@ export const roleName: Record<string, string> = {
   non_member: 'Non-Member', member: 'Member', officer: 'Officer', faculty: 'Faculty', admin: 'Admin',
 };
 
+/** Parse a time string like "2:00 PM", "8:00 AM", or "14:30" into [hours24, minutes]. */
+function parseTime24(t?: string | null): [number, number] | null {
+  if (!t) return null;
+  const m = /^\s*(\d{1,2}):(\d{2})(?:\s*(AM|PM))?\s*$/i.exec(t);
+  if (!m) return null;
+  let hh = Number(m[1]);
+  const mm = Number(m[2]);
+  const mer = m[3]?.toUpperCase();
+  if (mer === 'PM' && hh < 12) hh += 12;
+  if (mer === 'AM' && hh === 12) hh = 0;
+  if (hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
+  return [hh, mm];
+}
+
+/**
+ * Returns the event's end timestamp (in ms, Asia/Manila +08:00) using end_time,
+ * falling back to start_time, or 23:59:59 on event_date.
+ */
+export function eventEndMs(e: { event_date?: string | null; end_time?: string | null; start_time?: string | null }): number | null {
+  if (!e.event_date) return null;
+  const parsed = parseTime24(e.end_time) || parseTime24(e.start_time);
+  const hh = parsed ? String(parsed[0]).padStart(2, '0') : '23';
+  const mm = parsed ? String(parsed[1]).padStart(2, '0') : '59';
+  const ss = parsed ? '00' : '59';
+  const ms = Date.parse(`${e.event_date}T${hh}:${mm}:${ss}+08:00`);
+  return Number.isNaN(ms) ? null : ms;
+}
+
+/** True when the event's end date/time is earlier than `now`. */
+export function isPastEvent(e: { event_date?: string | null; end_time?: string | null; start_time?: string | null }, now = new Date()): boolean {
+  const end = eventEndMs(e);
+  return end !== null && end < now.getTime();
+}
+
 /** Month (YYYY-MM) to open the calendar on: this month if it has events, else the nearest upcoming (or latest) event's month. */
 export function defaultMonth(events: { event_date?: string | null }[]) {
   const now = new Date();

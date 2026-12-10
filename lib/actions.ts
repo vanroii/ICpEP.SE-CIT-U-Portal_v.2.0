@@ -243,6 +243,22 @@ export async function markNotificationRead(f: FormData) {
 }
 
 /* ═════════ Content management ═════════ */
+async function notifyAnnouncement(c: ReturnType<typeof sb>, actor: { id: string; role: string; full_name: string }, contentId: string, title: string) {
+  if (!['officer', 'faculty'].includes(actor.role)) return;
+  const { data: users } = await c.from('profiles').select('id').eq('active', true).neq('role', 'admin').neq('id', actor.id);
+  if (!users?.length) return;
+  const rows = users.map((u: { id: string }) => ({
+    user_id: u.id,
+    kind: 'announcement',
+    title: `New announcement from ${actor.full_name}`,
+    body: title,
+    link: `/app/posts/${contentId}`,
+  }));
+  for (let i = 0; i < rows.length; i += 500) {
+    await c.from('notifications').insert(rows.slice(i, i + 500));
+  }
+}
+
 export async function saveContent(f: FormData) {
   const p = await getProfile(); if (!p) return redirect('/login');
   const id = s(f, 'id'), type = s(f, 'type') || 'post', status = s(f, 'intent') || 'draft';
@@ -258,12 +274,20 @@ export async function saveContent(f: FormData) {
   try { media = JSON.parse(s(f, 'media') || '[]'); } catch { /* ignore */ }
   row.cover_url = media[0]?.url || null;
   const c = sb();
+  let wasPublished = false;
+  if (id) {
+    const { data: prev } = await c.from('content').select('status').eq('id', id).single();
+    wasPublished = prev?.status === 'published';
+  }
   let cid = id;
   if (id) await c.from('content').update(row).eq('id', id);
   else { const { data } = await c.from('content').insert({ ...row, author_id: p.id }).select('id').single(); cid = data?.id; }
   if (cid) {
     await c.from('content_media').delete().eq('content_id', cid);
     if (media.length) await c.from('content_media').insert(media.map((m, i) => ({ content_id: cid, url: m.url, position: i, edits: m.edits || {} })));
+    if (type === 'announcement' && status === 'published' && !wasPublished) {
+      await notifyAnnouncement(c, p, cid, row.title);
+    }
   }
   await audit(status === 'published' ? 'Published ' + type : 'Saved ' + type, row.title);
 
@@ -271,7 +295,16 @@ export async function saveContent(f: FormData) {
 }
 export async function setContentStatus(f: FormData) {
   const id = s(f, 'id'), status = s(f, 'status'), back = s(f, 'back') || '/app/content';
-  await sb().from('content').update({ status, ...(status === 'published' ? { published_at: new Date().toISOString() } : {}) }).eq('id', id); await audit('Set content ' + status, id);
+  const c = sb();
+  const [{ data: prev }, p] = await Promise.all([
+    c.from('content').select('type, title, status').eq('id', id).single(),
+    getProfile(),
+  ]);
+  await c.from('content').update({ status, ...(status === 'published' ? { published_at: new Date().toISOString() } : {}) }).eq('id', id);
+  if (p && prev && prev.type === 'announcement' && status === 'published' && prev.status !== 'published') {
+    await notifyAnnouncement(c, p, id, prev.title);
+  }
+  await audit('Set content ' + status, id);
   done(back, 'Content ' + status);
 }
 export async function deleteContent(f: FormData) {

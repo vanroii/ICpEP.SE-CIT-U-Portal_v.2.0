@@ -176,7 +176,7 @@ export const DEFAULT_PERMS: Record<string, Role[]> = {
 };
 
 export const MOCK_SETTINGS = {
-  organization: { name: 'ICpEP.SE CIT-U', email: 'organization@email.placeholder', phone: '+63 9XX XXX XXXX', office: 'CIT-U, N. Bacalso Ave., Cebu City', hours: 'Mon – Fri, 9:00 AM – 5:00 PM', facebook: 'facebook.com/placeholder', instagram: '@placeholder', school_year: '2025–2026' },
+  organization: { name: 'ICpEP.SE CIT-U', email: 'organization@email.placeholder', phone: '+63 9XX XXX XXXX', office: 'CIT-U, N. Bacalso Ave., Cebu City', hours: 'Mon – Fri, 9:00 AM – 5:00 PM', facebook: 'https://www.facebook.com/cituicpep', tiktok: 'https://www.tiktok.com/@icpep.se.citu', school_year: '2025–2026' },
   landing: { headline: 'Official portal of the CIT-U Computer Engineering organization', subtitle: 'Events, news, announcements and membership services in one place. Browse public updates without an account, or register to join.', show_stats: true, announcement: 'Announcement headline placeholder – system updates and important notices appear here' },
   access: { open_registration: true, require_email_verification: true, member_only_events: true, allow_mail: true, maintenance: false, default_role: 'non_member', session_timeout: '60' },
   notifications: { likes: true, events: true, messages: true, membership: true },

@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { ImgPh, Wrap } from '@/components/PublicBits';
+import { RichText } from '@/components/RichText';
 import { getPost } from '@/lib/data';
 import { getProfile } from '@/lib/session';
 import { fmtDate } from '@/lib/utils';
@@ -16,14 +17,14 @@ export default async function Page({ params }: { params: { id: string } }) {
       <nav className="mb-5 text-xs text-muted"><Link href="/">Home</Link> <span className="mx-1">›</span> <Link href="/events" className="text-ink">Events</Link> <span className="text-ink">› {e.title}</span></nav>
       <div className="grid gap-8 lg:grid-cols-[1fr_340px]">
         <article className="min-w-0">
-          {e.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.cover_url} alt="" className="h-[320px] w-full object-cover" /> : <ImgPh dark label="Event cover image" className="h-[320px] w-full" />}
+          {e.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.cover_url} alt="" className="h-auto max-h-[560px] w-full rounded-lg bg-surface2 object-contain" /> : <ImgPh dark label="Event cover image" className="h-[320px] w-full" />}
           <div className="mt-4 flex flex-wrap gap-2"><span className="badge">{fmtDate(e.event_date, { month: 'short', day: 'numeric', year: 'numeric' })}</span>{e.visibility === 'members' && <span className="badge-brand">Members only</span>}{e.registration_open && <span className="badge-outline">Registration open</span>}</div>
           <h1 className="mt-4 text-[36px] font-bold leading-tight tracking-tight">{e.title}</h1>
           <div className="mt-4 space-y-3 text-sm leading-relaxed text-muted">
             {paras.map((t, i) => {
               const lines = t.split('\n');
               if (lines[0] === 'Schedule & program') return <div key={i} className="pt-4"><h2 className="mb-3 text-lg font-semibold text-ink">Schedule & program</h2><ul className="space-y-2">{lines.slice(1).map((l, j) => { const [tm, ...rest] = l.split(' – '); return <li key={j}><span className="mr-2">{tm}</span>{rest.join(' – ')}</li>; })}</ul></div>;
-              return <p key={i}>{t}</p>;
+              return <RichText key={i} text={t} />;
             })}
           </div>
         </article>

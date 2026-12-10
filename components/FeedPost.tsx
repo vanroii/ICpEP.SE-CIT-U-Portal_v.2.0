@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { useRef, useState, useTransition } from 'react';
 import { Heart, MessageCircle } from 'lucide-react';
 import { Avatar } from './ui';
+import { InlineRichText, RichText } from './RichText';
 import { commentInline, deleteContent, loadComments, toggleLike, toggleRegistration } from '@/lib/actions';
 import { fmtDate, timeAgo } from '@/lib/utils';
 import type { Comment, Post } from '@/lib/types';
@@ -40,7 +41,11 @@ export function FeedPost({ post, me, staff, open }: { post: Post; me: { id: stri
       </div>
       <div className="px-5 pb-3 pt-3">
         <Link href={href}><h3 className="text-[15px] font-semibold leading-snug text-ink hover:text-brand-dark">{post.title}</h3></Link>
-        <p className="mt-1.5 text-[13px] leading-relaxed text-muted">{post.summary}</p>
+        {post.summary ? (
+          <p className="mt-1.5 whitespace-pre-line text-[13px] leading-relaxed text-muted"><InlineRichText text={post.summary} /></p>
+        ) : post.body ? (
+          <RichText text={post.body} className="mt-1.5 text-[13px] leading-relaxed text-muted" />
+        ) : null}
       </div>
       {hasImg && (
         <div className="mx-5 mb-3 select-none overflow-hidden" onDoubleClick={() => !liked && like()}>

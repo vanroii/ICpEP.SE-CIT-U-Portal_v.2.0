@@ -7,7 +7,7 @@ import { Pagination } from '@/components/PublicBits';
 import { AppEventCard } from '@/components/AppEventCard';
 import { Calendar } from '@/components/Calendar';
 import { toggleRegistration } from '@/lib/actions';
-import { cn, defaultMonth, fmtDate } from '@/lib/utils';
+import { cn, defaultMonth, fmtDate, isPastEvent } from '@/lib/utils';
 export const metadata = { title: 'Events' };
 const PER = 6;
 export default async function Events({ searchParams }: { searchParams: { month?: string; show?: string; view?: string; day?: string; sel?: string; q?: string; page?: string } }) {
@@ -15,8 +15,7 @@ export default async function Events({ searchParams }: { searchParams: { month?:
   const show = searchParams.show || 'upcoming';
   const all = (await listPosts(me, { events: true, q: searchParams.q })).sort((a, b) => (a.event_date || '').localeCompare(b.event_date || ''));
   const month = searchParams.month || defaultMonth(all);
-  const today = new Date().toISOString().slice(0, 10);
-  const list = show === 'past' ? all.filter((e) => (e.event_date || '') < today).reverse() : show === 'registered' ? all.filter((e) => e.registered_by_me) : all;
+  const list = show === 'past' ? all.filter((e) => isPastEvent(e)).reverse() : show === 'registered' ? all.filter((e) => e.registered_by_me) : all.filter((e) => !isPastEvent(e));
   const page = Math.max(1, Number(searchParams.page) || 1), pages = Math.max(1, Math.ceil(list.length / PER));
   const rows = list.slice((page - 1) * PER, page * PER);
   const sel = searchParams.sel || all.find((e) => e.event_date?.startsWith(month))?.event_date || `${month}-01`;

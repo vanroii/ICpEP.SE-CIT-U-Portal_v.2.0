@@ -5,6 +5,7 @@ import { requireProfile, isStaff } from '@/lib/session';
 import { eventRegistrations, getComments, getPost } from '@/lib/data';
 import { PageHeader, Pill, Table } from '@/components/ui';
 import { ImgPh } from '@/components/PublicBits';
+import { RichText } from '@/components/RichText';
 import { markAttendance, toggleRegistration } from '@/lib/actions';
 import { fmtDate } from '@/lib/utils';
 
@@ -22,9 +23,9 @@ export default async function EventPage({ params }: { params: { id: string } }) 
       <PageHeader title={e.title} crumb="Events › Event details" backBtn={{ href: '/app/events', label: 'Back to Events' }} />
       <div className="grid gap-5 lg:grid-cols-[1fr_290px]">
         <div className="min-w-0">
-          {e.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.cover_url} alt="" className="h-[280px] w-full object-cover" /> : <ImgPh dark label="Event cover image" className="h-[280px] w-full" />}
+          {e.cover_url ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={e.cover_url} alt="" className="h-auto max-h-[560px] w-full rounded-lg bg-surface2 object-contain" /> : <ImgPh dark label="Event cover image" className="h-[280px] w-full" />}
           <div className="mt-3 flex flex-wrap gap-1.5"><span className="badge">{fmtDate(e.event_date, { month: 'short', day: '2-digit', year: 'numeric' })}</span>{e.visibility === 'members' && <span className="badge-brand">Members only</span>}{e.registration_open && <span className="badge-outline">Registration open</span>}</div>
-          <div className="mt-3 space-y-3 text-[13px] leading-relaxed text-muted">{paras.map((t, i) => { const lines = t.split('\n'); if (lines[0] === 'Schedule & program') return <div key={i} className="pt-2"><h2 className="mb-3 text-base font-semibold text-ink">Schedule & program</h2><ul className="space-y-2">{lines.slice(1).map((l, j) => { const [tm, ...r] = l.split(' – '); return <li key={j}><span className="mr-2">{tm}</span>{r.join(' – ')}</li>; })}</ul></div>; return <p key={i}>{t}</p>; })}</div>
+          <div className="mt-3 space-y-3 text-[13px] leading-relaxed text-muted">{paras.map((t, i) => { const lines = t.split('\n'); if (lines[0] === 'Schedule & program') return <div key={i} className="pt-2"><h2 className="mb-3 text-base font-semibold text-ink">Schedule & program</h2><ul className="space-y-2">{lines.slice(1).map((l, j) => { const [tm, ...r] = l.split(' – '); return <li key={j}><span className="mr-2">{tm}</span>{r.join(' – ')}</li>; })}</ul></div>; return <RichText key={i} text={t} />; })}</div>
         </div>
         <aside className="card self-start p-4">
           <h2 className="text-[15px] font-semibold">Registration</h2>

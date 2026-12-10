@@ -70,7 +70,7 @@ function CropBox({ crop, onChange, box }: { crop: CropT; onChange: (c: CropT) =>
 
 const uid = () => Math.random().toString(36).slice(2, 10);
 
-export function MediaEditor({ initial = [], userId, multiple: multipleProp = true }: { initial?: string[]; userId?: string; multiple?: boolean }) {
+export function MediaEditor({ initial = [], userId, multiple: multipleProp = true, onChange }: { initial?: string[]; userId?: string; multiple?: boolean; onChange?: (urls: string[]) => void }) {
   const [multiple, setMultiple] = useState(multipleProp);
   const [items, setItems] = useState<Item[]>(initial.map((u) => ({ id: uid(), src: u, url: u, edits: DEF, name: 'image' })));
   const [sel, setSel] = useState<string | null>(initial.length ? null : null);
@@ -82,6 +82,11 @@ export function MediaEditor({ initial = [], userId, multiple: multipleProp = tru
   const cur = items.find((i) => i.id === sel) || null;
   const [draft, setDraft] = useState<Edits>(DEF);
   const [dims, setDims] = useState('');
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  useEffect(() => {
+    onChangeRef.current?.(items.map((i) => i.url).filter((u) => u.startsWith('http')));
+  }, [items]);
   const measure = () => { const c = canvas.current; if (!c) return; const g = (a: number, b: number): number => (b ? g(b, a % b) : a); const d = g(c.width, c.height) || 1; setDims(`${c.width} × ${c.height} px · ${c.width / d}:${c.height / d}`); };
 
   useEffect(() => {

@@ -3,6 +3,7 @@ import { Search } from 'lucide-react';
 import { requireRole } from '@/lib/session';
 import { listPosts } from '@/lib/data';
 import { PageHeader, UnderlineTabs, Empty } from '@/components/ui';
+import { InlineRichText } from '@/components/RichText';
 import { Pagination } from '@/components/PublicBits';
 import { fmtDate } from '@/lib/utils';
 export const metadata = { title: 'Member Content' };
@@ -31,7 +32,7 @@ export default async function MemberContent({ searchParams }: { searchParams: { 
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap gap-2"><span className="rounded-full bg-tint px-2.5 py-0.5 text-[11px] font-medium text-ink">{KIND[p.type]}</span><span className="rounded-full bg-brand px-2.5 py-0.5 text-[11px] font-medium text-white">Members only</span></div>
               <p className="mt-1 truncate text-[15px] font-semibold text-ink">{p.title}</p>
-              <p className="truncate text-xs text-muted">{p.summary}{/Posted/.test(p.summary) ? '' : ` · Posted ${fmtDate(p.created_at, { month: 'short', day: '2-digit' })}`}</p>
+              <p className="truncate text-xs text-muted"><InlineRichText text={p.summary} />{/Posted/.test(p.summary) ? '' : ` · Posted ${fmtDate(p.created_at, { month: 'short', day: '2-digit' })}`}</p>
             </div>
             <Link href={p.type === 'event' ? `/app/events/${p.id}` : `/app/posts/${p.id}`} className="btn-secondary shrink-0">Open</Link>
           </div>

@@ -31,6 +31,8 @@ export default async function Settings({ searchParams }: { searchParams: { tab?:
             <L>Contact email</L><input name="email" defaultValue={o.email} className="input" />
             <L>Contact phone</L><input name="phone" defaultValue={o.phone} className="input" />
             <L>Office address</L><input name="office" defaultValue={o.office} className="input" />
+            <L>Facebook URL</L><input name="facebook" defaultValue={o.facebook} className="input" />
+            <L>TikTok URL</L><input name="tiktok" defaultValue={o.tiktok} className="input" />
             <div className="mt-3 flex items-center gap-3"><span className="flex h-16 w-16 items-center justify-center bg-gradient-to-br from-brand-light to-tint text-xs text-muted">Logo</span><label className="btn-secondary h-10 cursor-pointer">Upload Logo<input type="file" name="logo" accept="image/*" className="sr-only" /></label></div>
             <Save /></form>
           <form action={saveSettings} className="card p-5"><input type="hidden" name="section" value="access" /><h2 className="mb-3 text-[17px] font-bold text-ink">Access &amp; registration</h2>{AccessFields}<Save /></form>

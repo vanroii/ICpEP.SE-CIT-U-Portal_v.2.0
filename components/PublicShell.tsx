@@ -28,7 +28,7 @@ export async function PublicShell({ children }: { children: React.ReactNode }) {
           <div><p className="text-[17px] font-bold">ICpEP.SE CIT-U</p><p className="mt-3 max-w-xs text-[13px] leading-relaxed text-white/85">Institute of Computer Engineers of the Philippines – Student Edition, Cebu Institute of Technology – University</p></div>
           <div><p className="mb-3 text-sm font-semibold">Quick Links</p><ul className="space-y-2 text-[13px] text-white/85">{quick.map(([l, h]) => <li key={l}><Link href={h} className="hover:underline">{l}</Link></li>)}</ul></div>
           <div><p className="mb-3 text-sm font-semibold">Account</p><ul className="space-y-2 text-[13px] text-white/85"><li><Link href="/login" className="hover:underline">Log In</Link></li><li><Link href="/register" className="hover:underline">Register</Link></li><li><Link href="/forgot-password" className="hover:underline">Forgot Password</Link></li></ul></div>
-          <div><p className="mb-3 text-sm font-semibold">Contact</p><ul className="space-y-2 text-[13px] text-white/85"><li>{o.email}</li><li>{o.office}</li><li><Link href="/contact" className="hover:underline">Facebook · Instagram</Link></li></ul></div>
+          <div><p className="mb-3 text-sm font-semibold">Contact</p><ul className="space-y-2 text-[13px] text-white/85"><li>{o.email}</li><li>{o.office}</li><li><Link href="/contact" className="hover:underline">Facebook · TikTok</Link></li></ul></div>
         </div>
       </footer>
       <div className="fixed bottom-5 right-5 z-40 rounded-full shadow-pop">
